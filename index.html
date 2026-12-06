@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pixel Path</title>
+
+<!-- Пиксельная иконка для вкладки браузера (Favicon) -->
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIGZpbGw9IiMzZDJmMWEiLz48cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjNmI0YTI1Ii8+PHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iIzRhZGU4MCIvPjxyZWN0IHg9IjYiIHk9IjQiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSI4IiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjMjJjNTVlIi8+PC9zdmc+">
+
+<style>
+  /* --- БАЗОВЫЕ СТИЛИ --- */
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Courier New', monospace;
+    background: #2a1f0f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    color: white;
+  }
+
+  #game-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* --- ВЕРХНЯЯ ПАНЕЛЬ --- */
+  .topbar {
+    position: absolute;
+    top: 10px; left: 10px; right: 10px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .ui-box {
+    background: rgba(61, 47, 26, 0.9);
+    border: 2px solid #7a5a35;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffd700;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+  }
+
+  /* --- КАРТА --- */
+  #map {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #7cbd68;
+    background-image: radial-gradient(#6aa756 15%, transparent 16%), radial-gradient(#6aa756 15%, transparent 16%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+    overflow: hidden;
+  }
+
+  /* Тропинки */
+  .path { position: absolute; background-color: #d4a373; border: 2px solid #b8865b; border-radius: 10px; z-index: 1; }
+  .path-vertical { top: 15%; bottom: 5%; left: 45%; width: 10%; }
+  .path-horizontal-top { top: 20%; left: 20%; right: 20%; height: 8%; }
+  .path-horizontal-mid { top: 50%; left: 25%; right: 25%; height: 8%; }
+  .path-bottom { bottom: 0; left: 40%; width: 20%; height: 15%; border-radius: 0; border-bottom: none; }
+
+  /* Здания и декор */
+  .sprite { position: absolute; font-size: 32px; z-index: 10; filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.3)); display: flex; justify-content: center; align-items: center; }
+  .sprite-large { font-size: 48px; }
+  .pen { position: absolute; background-color: rgba(139, 90, 43, 0.2); border: 3px dashed #8b5a2b; border-radius: 8px; z-index: 2; display: flex; justify-content: center; align-items: center; font-size: 24px; gap: 4px; flex-wrap: wrap; padding: 4px; }
+  .water { position: absolute; background: #4fa4d1; border: 2px solid #2c6a8a; border-radius: 50%; z-index: 2; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
+
+  /* --- ГРЯДКИ --- */
+  .plot {
+    position: absolute;
+    width: 44px; height: 44px;
+    background-color: #6b4a25;
+    border: 2px solid #3d2a15;
+    border-radius: 4px;
+    z-index: 20;
+    cursor: pointer;
+    display: flex; justify-content: center; align-items: center;
+    font-size: 24px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.4);
+    transition: transform 0.1s;
+  }
+  .plot:active { transform: scale(0.9); }
+  .plot.empty::after { content: '+'; color: rgba(255,255,255,0.3); font-size: 20px; }
+  .plot.ready { box-shadow: 0 0 15px #ffd700, inset 0 0 10px rgba(255,215,0,0.5); animation: pulse 1s infinite; z-index: 21; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  
+  .plot .progress { position: absolute; bottom: 2px; left: 2px; right: 2px; height: 4px; background: rgba(0,0,0,0.5); border-radius: 2px; overflow: hidden; }
+  .plot .progress-fill { height: 100%; background: #4ade80; transition: width 0.3s; }
+
+  /* --- НИЖНЯЯ ПАНЕЛЬ --- */
+  .bottom-panel { position: absolute; bottom: 0; left: 0; right: 0; background: #3d2f1a; border-top: 3px solid #5c4527; padding: 10px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
+  .shop-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .shop-item { background: #5a3f22; border: 2px solid #7a5a35; border-radius: 6px; padding: 6px; min-width: 70px; text-align: center; cursor: pointer; flex-shrink: 0; }
+  .shop-item.disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+  .shop-item .emoji { font-size: 20px; }
+  .shop-item .name { font-size: 10px; margin: 2px 0; color: #fff; }
+  .shop-item .price { font-size: 11px; color: #ffd700; font-weight: bold; }
+  
+  .inventory { display: flex; gap: 8px; min-height: 40px; align-items: center; }
+  .inv-item { background: #5a3f22; border: 2px solid #7a5a35; border-radius: 6px; padding: 4px 8px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .inv-item:active { background: #6b4a28; }
+  .inv-item .count { color: #ffd700; font-weight: bold; }
+  .inv-label { font-size: 11px; color: #c9a76a; margin-bottom: 4px; }
+
+  /* Модальное окно и Тост */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 300; }
+  .modal.show { display: flex; }
+  .modal-content { background: #3d2f1a; border: 3px solid #7a5a35; border-radius: 8px; padding: 15px; width: 90%; max-width: 300px; text-align: center; }
+  .modal-content h3 { font-size: 14px; color: #c9a76a; margin-bottom: 10px; }
+  .modal-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .modal-opt { background: #5a3f22; border: 2px solid #7a5a35; border-radius: 6px; padding: 8px; cursor: pointer; display: flex; justify-content: space-between; }
+  .modal-opt.disabled { opacity: 0.5; cursor: not-allowed; }
+  .modal-close { width: 100%; padding: 8px; background: #8a4040; border: none; color: white; border-radius: 6px; font-family: inherit; cursor: pointer; }
+  
+  .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-20px); background: #2a3a1f; border: 2px solid #4ade80; border-radius: 6px; padding: 8px 16px; font-size: 12px; font-weight: bold; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 400; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.error { border-color: #ff6b6b; background: #3a1f1f; }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <!-- UI -->
+  <div class="topbar">
+    <div class="ui-box">💰 <span id="coins">50</span></div>
+    <div class="ui-box">🌾 Pixel Path</div>
+  </div>
+
+  <!-- Игровая карта -->
+  <div id="map">
+    <!-- Тропинки -->
+    <div class="path path-bottom"></div>
+    <div class="path path-vertical"></div>
+    <div class="path path-horizontal-top"></div>
+    <div class="path path-horizontal-mid"></div>
+
+    <!-- Здания -->
+    <div class="sprite sprite-large" style="top: 2%; left: 40%;">🏠</div>
+    <div class="sprite" style="top: 5%; left: 20%;">🏡</div>
+    <div class="sprite" style="top: 5%; right: 20%;">🏚️</div>
+    <div class="sprite" style="bottom: 20%; left: 15%;">🏡</div>
+
+    <!-- Загоны -->
+    <div class="pen" style="top: 22%; left: 15%; width: 60px; height: 40px;">🐔🐔</div>
+    <div class="pen" style="top: 22%; right: 15%; width: 60px; height: 40px;">🐄🐄</div>
+    <div class="pen" style="top: 40%; left: 15%; width: 50px; height: 50px;">🐔</div>
+    
+    <!-- Пруд -->
+    <div class="water" style="bottom: 25%; right: 15%; width: 70px; height: 50px; border-radius: 40px;"></div>
+    
+    <!-- Декор -->
+    <div class="sprite" style="top: 15%; left: 5%;">🌲</div>
+    <div class="sprite" style="top: 15%; right: 5%;">🌲</div>
+    <div class="sprite" style="bottom: 10%; left: 5%;">🪨</div>
+    <div class="sprite" style="bottom: 10%; right: 5%;">🌳</div>
+
+    <!-- Персонаж -->
+    <div class="sprite" style="top: 48%; left: 45%; z-index: 50;">🧑‍🌾</div>
+
+    <!-- Грядки -->
+    <div class="plot" style="top: 35%; left: 10%;"></div>
+    <div class="plot" style="top: 35%; left: 25%;"></div>
+    <div class="plot" style="top: 50%; left: 10%;"></div>
+    <div class="plot" style="top: 50%; left: 25%;"></div>
+    
+    <div class="plot" style="top: 35%; right: 10%;"></div>
+    <div class="plot" style="top: 35%; right: 25%;"></div>
+    <div class="plot" style="top: 50%; right: 10%;"></div>
+    <div class="plot" style="top: 50%; right: 25%;"></div>
+
+    <div class="plot" style="bottom: 25%; left: 20%;"></div>
+    <div class="plot" style="bottom: 25%; left: 32%;"></div>
+    <div class="plot" style="bottom: 25%; right: 20%;"></div>
+    <div class="plot" style="bottom: 25%; right: 32%;"></div>
+  </div>
+
+  <!-- Нижняя панель -->
+  <div class="bottom-panel">
+    <div>
+      <div class="inv-label">🛒 SEED SHOP</div>
+      <div class="shop-list" id="shop"></div>
+    </div>
+    <div>
+      <div class="inv-label">📦 HARVEST (tap to sell)</div>
+      <div class="inventory" id="inventory">
+        <div style="color: #777; font-size: 12px;">Empty...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3>What to plant?</h3>
+    <div class="modal-options" id="modal-options"></div>
+    <button class="modal-close" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// --- КОНФИГУРАЦИЯ ---
+const CROPS = {
+  wheat:   { name: 'Wheat', emoji: '🌾', growTime: 10,  seedCost: 5,   sellPrice: 12  },
+  carrot:  { name: 'Carrot', emoji: '🥕', growTime: 20,  seedCost: 12,  sellPrice: 28  },
+  corn:    { name: 'Corn',   emoji: '🌽', growTime: 40,  seedCost: 25,  sellPrice: 65  },
+  tomato:  { name: 'Tomato', emoji: '🍅', growTime: 60,  seedCost: 50,  sellPrice: 120 },
+  pumpkin: { name: 'Pumpkin',emoji: '🎃', growTime: 90,  seedCost: 100, sellPrice: 250 },
+};
+const CROP_KEYS = Object.keys(CROPS);
+
+// --- СОСТОЯНИЕ ---
+let state = { coins: 50, plots: [], inventory: {} };
+
+function initPlots() {
+  const plotElements = document.querySelectorAll('.plot');
+  state.plots = Array.from(plotElements).map(() => ({ crop: null, plantedAt: 0 }));
+}
+
+const SAVE_KEY = 'pixel_path_save_v1';
+function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function load() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.plots && parsed.plots.length === document.querySelectorAll('.plot').length) {
+        state = parsed;
+        return true;
+      }
+    } catch(e){}
+  }
+  return false;
+}
+
+// --- УТИЛИТЫ ---
+function isReady(plot) { return plot.crop ? (Date.now() - plot.plantedAt) / 1000 >= CROPS[plot.crop].growTime : false; }
+function progressPercent(plot) { return plot.crop ? Math.min(100, ((Date.now() - plot.plantedAt) / 1000 / CROPS[plot.crop].growTime) * 100) : 0; }
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = 'toast'; }, 2000);
+}
+
+// --- РЕНДЕР ---
+function render() {
+  document.getElementById('coins').textContent = Math.floor(state.coins);
+
+  document.querySelectorAll('.plot').forEach((el, i) => {
+    const plot = state.plots[i];
+    el.className = 'plot';
+    el.innerHTML = '';
+    
+    if (!plot.crop) {
+      el.classList.add('empty');
+    } else {
+      const ready = isReady(plot);
+      if (ready) el.classList.add('ready');
+      
+      const icon = document.createElement('div');
+      icon.textContent = CROPS[plot.crop].emoji;
+      if (!ready) icon.style.opacity = '0.6';
+      el.appendChild(icon);
+
+      if (!ready) {
+        const p = document.createElement('div');
+        p.className = 'progress';
+        const fill = document.createElement('div');
+        fill.className = 'progress-fill';
+        fill.style.width = progressPercent(plot) + '%';
+        p.appendChild(fill);
+        el.appendChild(p);
+      }
+    }
+    el.onclick = () => handlePlotClick(i);
+  });
+
+  const shop = document.getElementById('shop');
+  shop.innerHTML = '';
+  CROP_KEYS.forEach(key => {
+    const crop = CROPS[key];
+    const affordable = state.coins >= crop.seedCost;
+    const el = document.createElement('div');
+    el.className = 'shop-item' + (affordable ? '' : ' disabled');
+    el.innerHTML = `<div class="emoji">${crop.emoji}</div><div class="name">${crop.name}</div><div class="price">💰${crop.seedCost}</div>`;
+    if (affordable) el.onclick = () => buySeed(key);
+    shop.appendChild(el);
+  });
+
+  const inv = document.getElementById('inventory');
+  inv.innerHTML = '';
+  const entries = Object.entries(state.inventory).filter(([, n]) => n > 0);
+  if (entries.length === 0) {
+    inv.innerHTML = '<div style="color: #777; font-size: 12px; padding: 10px 0;">Empty...</div>';
+  } else {
+    entries.forEach(([key, count]) => {
+      const crop = CROPS[key];
+      const el = document.createElement('div');
+      el.className = 'inv-item';
+      el.innerHTML = `${crop.emoji} <span class="count">${count}</span> × 💰${crop.sellPrice}`;
+      el.onclick = () => sellCrop(key);
+      inv.appendChild(el);
+    });
+  }
+}
+
+// --- ДЕЙСТВИЯ ---
+function handlePlotClick(index) {
+  const plot = state.plots[index];
+  if (!plot.crop) {
+    openPlantModal(index);
+  } else if (isReady(plot)) {
+    harvest(index);
+  } else {
+    const left = Math.ceil(CROPS[plot.crop].growTime - (Date.now() - plot.plantedAt) / 1000);
+    showToast(`${CROPS[plot.crop].emoji} ${left}s left`);
+  }
+}
+
+function openPlantModal(index) {
+  const modal = document.getElementById('modal');
+  const options = document.getElementById('modal-options');
+  options.innerHTML = '';
+
+  CROP_KEYS.forEach(key => {
+    const crop = CROPS[key];
+    const affordable = state.coins >= crop.seedCost;
+    const el = document.createElement('div');
+    el.className = 'modal-opt' + (affordable ? '' : ' disabled');
+    el.innerHTML = `<span>${crop.emoji} ${crop.name}</span> <span style="color:#ffd700;">💰${crop.seedCost}</span>`;
+    if (affordable) el.onclick = () => { plantCrop(index, key); closeModal(); };
+    options.appendChild(el);
+  });
+  modal.classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+function plantCrop(index, key) {
+  const crop = CROPS[key];
+  if (state.coins < crop.seedCost) return showToast('Not enough coins!', true);
+  state.coins -= crop.seedCost;
+  state.plots[index] = { crop: key, plantedAt: Date.now() };
+  save(); render(); showToast(`Planted: ${crop.name}`);
+}
+
+function buySeed(key) {
+  const emptyIdx = state.plots.findIndex(p => !p.crop);
+  if (emptyIdx === -1) return showToast('No empty plots!', true);
+  plantCrop(emptyIdx, key);
+}
+
+function harvest(index) {
+  const plot = state.plots[index];
+  const key = plot.crop;
+  state.inventory[key] = (state.inventory[key] || 0) + 1;
+  state.plots[index] = { crop: null, plantedAt: 0 };
+  save(); render(); showToast(`+1 ${CROPS[key].name}`);
+}
+
+function sellCrop(key) {
+  const count = state.inventory[key];
+  if (!count) return;
+  const earned = count * CROPS[key].sellPrice;
+  state.coins += earned;
+  delete state.inventory[key];
+  save(); render(); showToast(`+💰${earned} for ${count} pcs.`);
+}
+
+// --- ЦИКЛ И СТАРТ ---
+let lastRender = 0;
+function gameLoop() {
+  if (Date.now() - lastRender > 500) { lastRender = Date.now(); render(); }
+  requestAnimationFrame(gameLoop);
+}
+
+if (!load()) { initPlots(); }
+render();
+requestAnimationFrame(gameLoop);
+
+document.getElementById('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+</script>
+</body>
+</html>
