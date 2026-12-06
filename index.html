@@ -183,10 +183,16 @@
         .pen .animal:nth-child(2) { animation-delay: 0.4s; }
         .pen .bubble {
             position: absolute;
-            top: -18px;
-            right: -6px;
-            font-size: 18px;
+            top: -22px;
+            right: -8px;
+            font-size: 14px;
+            background: #1a0f05;
+            color: var(--text-gold);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 2px solid var(--text-gold);
             animation: bob 1s infinite alternate;
+            white-space: nowrap;
         }
 
         /* Water / Pond */
@@ -274,6 +280,33 @@
             background: linear-gradient(90deg, #4ade80, #86efac);
             width: 0%;
             transition: width 0.3s linear;
+        }
+
+        /* ===== COLLECT ALL BUTTON ===== */
+        .collect-all-btn {
+            position: absolute;
+            bottom: 175px;
+            right: 12px;
+            background: linear-gradient(135deg, #ffcc00, #ff9900);
+            color: #1a0f05;
+            border: 3px solid #1a0f05;
+            padding: 8px 14px;
+            font-family: var(--font-pixel);
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 150;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            animation: pulseBtn 1s infinite alternate;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.3);
+        }
+        .collect-all-btn:active { transform: scale(0.95); }
+        @keyframes pulseBtn {
+            from { box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 0 0 rgba(255,204,0,0.5); }
+            to { box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 0 18px rgba(255,204,0,0.9); }
         }
 
         /* ===== UI TOP ===== */
@@ -614,6 +647,19 @@
             0% { transform: translateY(-20px); }
             100% { transform: translateY(100vh); }
         }
+
+        .cloud {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.75;
+            animation: cloudMove linear infinite;
+            z-index: 3;
+            filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.15));
+        }
+        @keyframes cloudMove {
+            from { transform: translateX(-80px); }
+            to { transform: translateX(calc(100vw + 80px)); }
+        }
     </style>
 </head>
 <body>
@@ -651,27 +697,22 @@
         <div class="sprite fly" style="top: 2%; left: 0; font-size: 20px; z-index: 4;">🐦</div>
         <div class="sprite fly" style="top: 8%; left: 0; font-size: 16px; animation-delay: 3s;">🐦</div>
 
-        <!-- Загон для кур -->
         <div class="pen" id="pen-chickens" style="top: 28%; left: 4%; width: 78px; height: 56px;">
             <span class="animal">🐔</span><span class="animal">🐔</span>
         </div>
 
-        <!-- Загон для уток -->
         <div class="pen" id="pen-ducks" style="top: 45%; left: 4%; width: 78px; height: 56px;">
             <span class="animal">🦆</span><span class="animal">🦆</span>
         </div>
 
-        <!-- Загон для коров -->
         <div class="pen" id="pen-cows" style="top: 28%; right: 4%; width: 78px; height: 56px;">
             <span class="animal">🐄</span><span class="animal">🐄</span>
         </div>
 
-        <!-- Загон для овец -->
         <div class="pen" id="pen-sheep" style="top: 45%; right: 4%; width: 78px; height: 56px;">
             <span class="animal">🐑</span><span class="animal">🐑</span>
         </div>
 
-        <!-- Пруд -->
         <div class="water" id="pond" style="bottom: 26%; right: 6%; width: 90px; height: 70px;">
             <span style="font-size:28px;">🦆</span>
         </div>
@@ -683,13 +724,14 @@
         <div class="sprite bob" style="bottom: 12%; left: 4%; animation-delay: 1s;">🪨</div>
         <div class="sprite bob" style="bottom: 8%; right: 3%; animation-delay: 0.3s; font-size: 28px;">🌻</div>
 
-        <!-- Фермер -->
         <div class="sprite bob" style="top: 47%; left: 45%; z-index: 50; font-size: 44px;" id="farmer">🧑‍🌾</div>
 
         <div id="plots-container"></div>
 
         <div class="weather-overlay" id="weather-overlay"></div>
     </div>
+
+    <div class="collect-all-btn" id="btn-collect-all">🚜 <span>Собрать (0)</span></div>
 
     <div class="bottom-panel">
         <div class="tabs">
@@ -741,35 +783,42 @@
         },
         LEVEL_XP: [0, 20, 60, 140, 280, 500, 850, 1300, 2000, 3000, 4500, 6500],
         ACHIEVEMENTS: {
-            first_harvest:  { name: 'Первый урожай',   icon: '🌾', desc: 'Собрать 1 культуру',           reward: 20,  check: s => s.stats.totalHarvested >= 1 },
-            harvest_10:     { name: 'Зеленый палец',   icon: '🌱', desc: 'Собрать 10 культур',         reward: 50,  check: s => s.stats.totalHarvested >= 10 },
-            harvest_100:    { name: 'Мастер-фермер',   icon: '🏅', desc: 'Собрать 100 культур',        reward: 300, check: s => s.stats.totalHarvested >= 100 },
-            earn_100:       { name: 'Малый бизнес',    icon: '💵', desc: 'Заработать 100 монет',     reward: 30,  check: s => s.stats.totalEarned >= 100 },
-            earn_1000:      { name: 'Предприниматель', icon: '💰', desc: 'Заработать 1000 монет',    reward: 100, check: s => s.stats.totalEarned >= 1000 },
-            earn_10000:     { name: 'Магнат',          icon: '🏦', desc: 'Заработать 10000 монет',   reward: 500, check: s => s.stats.totalEarned >= 10000 },
-            level_5:        { name: 'Опытный',         icon: '⭐', desc: 'Достичь 5 уровня',            reward: 80,  check: s => s.level >= 5 },
-            level_10:       { name: 'Легенда',         icon: '🌟', desc: 'Достичь 10 уровня',           reward: 300, check: s => s.level >= 10 },
-            first_fish:     { name: 'Рыбак',           icon: '🎣', desc: 'Поймать 1 рыбу',         reward: 25,  check: s => s.stats.fishCaught >= 1 },
+            first_harvest:  { name: 'Первый урожай',   icon: '🌾', desc: 'Собрать 1 культуру',        reward: 20,  check: s => s.stats.totalHarvested >= 1 },
+            harvest_10:     { name: 'Зеленый палец',   icon: '🌱', desc: 'Собрать 10 культур',        reward: 50,  check: s => s.stats.totalHarvested >= 10 },
+            harvest_100:    { name: 'Мастер-фермер',   icon: '🏅', desc: 'Собрать 100 культур',       reward: 300, check: s => s.stats.totalHarvested >= 100 },
+            earn_100:       { name: 'Малый бизнес',    icon: '💵', desc: 'Заработать 100 монет',      reward: 30,  check: s => s.stats.totalEarned >= 100 },
+            earn_1000:      { name: 'Предприниматель', icon: '💰', desc: 'Заработать 1000 монет',     reward: 100, check: s => s.stats.totalEarned >= 1000 },
+            earn_10000:     { name: 'Магнат',          icon: '🏦', desc: 'Заработать 10000 монет',    reward: 500, check: s => s.stats.totalEarned >= 10000 },
+            level_5:        { name: 'Опытный',         icon: '⭐', desc: 'Достичь 5 уровня',          reward: 80,  check: s => s.level >= 5 },
+            level_10:       { name: 'Легенда',         icon: '🌟', desc: 'Достичь 10 уровня',         reward: 300, check: s => s.level >= 10 },
+            first_fish:     { name: 'Рыбак',           icon: '🎣', desc: 'Поймать 1 рыбу',            reward: 25,  check: s => s.stats.fishCaught >= 1 },
             fish_10:        { name: 'Ангулер',         icon: '🐟', desc: 'Поймать 10 рыб',            reward: 100, check: s => s.stats.fishCaught >= 10 },
-            first_egg:      { name: 'Сборщик яиц',     icon: '🥚', desc: 'Собрать 1 яйцо',        reward: 20,  check: s => s.stats.eggsCollected >= 1 },
-            first_milk:     { name: 'Дояр',            icon: '🥛', desc: 'Собрать 1 молоко',       reward: 20,  check: s => s.stats.milkCollected >= 1 },
+            first_egg:      { name: 'Сборщик яиц',     icon: '🥚', desc: 'Собрать 1 яйцо',            reward: 20,  check: s => s.stats.eggsCollected >= 1 },
+            first_milk:     { name: 'Дояр',            icon: '🥛', desc: 'Собрать 1 молоко',          reward: 20,  check: s => s.stats.milkCollected >= 1 },
+            first_wool:     { name: 'Стрижок',         icon: '🧶', desc: 'Собрать 1 шерсть',          reward: 20,  check: s => s.stats.woolCollected >= 1 },
+            wool_50:        { name: 'Ткач',            icon: '🧵', desc: 'Собрать 50 шерсти',         reward: 150, check: s => s.stats.woolCollected >= 50 },
+            all_animals:    { name: 'Животновод',      icon: '🚜', desc: 'Собрать со всех животных',  reward: 100, check: s => s.stats.eggsCollected >= 1 && s.stats.milkCollected >= 1 && s.stats.woolCollected >= 1 },
+            veteran:        { name: 'Ветеран',         icon: '⏰', desc: 'Играть 5 минут',            reward: 75,  check: s => (s.playTime || 0) >= 300 },
         },
         FISH: [
-            { emoji: '🐟', name: 'Рыба',       value: 15,  chance: 0.5 },
-            { emoji: '🐠', name: 'Тропическая',value: 35,  chance: 0.25 },
-            { emoji: '🐡', name: 'Рыба-еж',    value: 80,  chance: 0.15 },
-            { emoji: '🦑', name: 'Кальмар',    value: 180, chance: 0.07 },
-            { emoji: '🦈', name: 'Акула',      value: 500, chance: 0.03 },
+            { emoji: '🐟', name: 'Рыба',        value: 15,  chance: 0.5 },
+            { emoji: '🐠', name: 'Тропическая', value: 35,  chance: 0.25 },
+            { emoji: '🐡', name: 'Рыба-еж',     value: 80,  chance: 0.15 },
+            { emoji: '🦑', name: 'Кальмар',     value: 180, chance: 0.07 },
+            { emoji: '🦈', name: 'Акула',       value: 500, chance: 0.03 },
         ],
         ANIMALS: {
-            chickens: { emoji: '🐔', interval: 30000, product: '🥚', value: 25, max: 5 },
-            ducks:    { emoji: '🦆', interval: 40000, product: '🥚', value: 35, max: 5 },
-            cows:     { emoji: '🐄', interval: 60000, product: '🥛', value: 70, max: 5 },
+            chickens: { emoji: '🐔', interval: 30000, product: '🥚', value: 25,  max: 5 },
+            ducks:    { emoji: '🦆', interval: 40000, product: '🥚', value: 35,  max: 5 },
+            cows:     { emoji: '🐄', interval: 60000, product: '🥛', value: 70,  max: 5 },
             sheep:    { emoji: '🐑', interval: 90000, product: '🧶', value: 120, max: 5 },
         },
         SAVE_KEY: 'pixel_path_enhanced_v1',
         TICK_RATE: 100,
     };
+
+    const STAT_KEYS = ['totalHarvested','totalEarned','totalPlanted','fishCaught','eggsCollected','milkCollected','woolCollected'];
+    const ANIMAL_TYPES = ['chickens','ducks','cows','sheep'];
 
     // ============ АУДИО ============
     class AudioEngine {
@@ -806,12 +855,8 @@
         coin() { this.play(1200, 'sine', 0.1, 0.15); setTimeout(() => this.play(1600, 'sine', 0.15, 0.15), 60); }
         error() { this.play(150, 'sawtooth', 0.2, 0.08); }
         fish() { this.play(400, 'triangle', 0.15); setTimeout(() => this.play(700, 'triangle', 0.15), 100); setTimeout(() => this.play(900, 'triangle', 0.2), 220); }
-        levelup() {
-            [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.play(f, 'square', 0.15, 0.12), i * 120));
-        }
-        achievement() {
-            [784, 988, 1175].forEach((f, i) => setTimeout(() => this.play(f, 'triangle', 0.2, 0.1), i * 100));
-        }
+        levelup() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.play(f, 'square', 0.15, 0.12), i * 120)); }
+        achievement() { [784, 988, 1175].forEach((f, i) => setTimeout(() => this.play(f, 'triangle', 0.2, 0.1), i * 100)); }
         splash() { this.play(200, 'sine', 0.2, 0.1); }
     }
 
@@ -850,13 +895,9 @@
                 sky: document.getElementById('sky'),
                 celestial: document.getElementById('celestial'),
                 weatherOverlay: document.getElementById('weather-overlay'),
-                penChickens: document.getElementById('pen-chickens'),
-                penDucks: document.getElementById('pen-ducks'),
-                penCows: document.getElementById('pen-cows'),
-                penSheep: document.getElementById('pen-sheep'),
                 pond: document.getElementById('pond'),
-                farmer: document.getElementById('farmer'),
                 btnSound: document.getElementById('btn-sound'),
+                btnCollectAll: document.getElementById('btn-collect-all'),
             };
 
             this.currentTab = 'shop';
@@ -864,8 +905,7 @@
             this.fishing = false;
             this._toastTimer = null;
             this._dirty = { shop: true, inv: true, ach: true, stats: true };
-            this._lastXP = this.state.xp;
-            this._lastLevel = this.state.level;
+            this._skyInit = false;
 
             this.audio.muted = this.state.muted || false;
             this.updateSoundBtn();
@@ -873,10 +913,9 @@
             this.bindEvents();
             this.checkDaily();
             this.updateSky();
+            this.updateWeather();
             this.renderAll();
             this.startLoop();
-
-            setTimeout(() => this.updateCelestial(), 100);
         }
 
         buildPlots() {
@@ -899,6 +938,7 @@
         }
 
         getInitialState() {
+            const now = Date.now();
             return {
                 coins: 50,
                 xp: 0,
@@ -906,18 +946,18 @@
                 plots: Array(12).fill(null).map(() => ({ crop: null, plantedAt: 0 })),
                 inventory: {},
                 achievements: {},
-                stats: { totalHarvested: 0, totalEarned: 0, totalPlanted: 0, fishCaught: 0, eggsCollected: 0, milkCollected: 0 },
+                stats: { totalHarvested: 0, totalEarned: 0, totalPlanted: 0, fishCaught: 0, eggsCollected: 0, milkCollected: 0, woolCollected: 0 },
                 animals: {
-                    chickens: { count: 2, lastCollect: Date.now() },
-                    ducks:    { count: 2, lastCollect: Date.now() },
-                    cows:     { count: 2, lastCollect: Date.now() },
-                    sheep:    { count: 2, lastCollect: Date.now() },
+                    chickens: { count: 2, lastCollect: now },
+                    ducks:    { count: 2, lastCollect: now },
+                    cows:     { count: 2, lastCollect: now },
+                    sheep:    { count: 2, lastCollect: now },
                 },
                 lastDaily: null,
                 muted: false,
                 playTime: 0,
                 weather: 'sunny',
-                weatherChangedAt: Date.now()
+                weatherChangedAt: now,
             };
         }
 
@@ -945,11 +985,12 @@
                 this.saveState();
             });
 
-            this.dom.penChickens.addEventListener('click', () => this.collectAnimal('chickens'));
-            this.dom.penDucks.addEventListener('click', () => this.collectAnimal('ducks'));
-            this.dom.penCows.addEventListener('click', () => this.collectAnimal('cows'));
-            this.dom.penSheep.addEventListener('click', () => this.collectAnimal('sheep'));
+            ANIMAL_TYPES.forEach(type => {
+                const pen = document.getElementById('pen-' + type);
+                if (pen) pen.addEventListener('click', () => this.collectAnimal(type));
+            });
             this.dom.pond.addEventListener('click', () => this.castLine());
+            this.dom.btnCollectAll.addEventListener('click', () => this.collectAll());
 
             window.addEventListener('beforeunload', () => this.saveState());
         }
@@ -965,6 +1006,8 @@
             document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
             if (tab === 'stats') this._dirty.stats = true;
             if (tab === 'ach') this._dirty.ach = true;
+            if (tab === 'shop') this._dirty.shop = true;
+            if (tab === 'inv') this._dirty.inv = true;
             this.renderAll();
         }
 
@@ -981,8 +1024,7 @@
         }
 
         getElapsed(plot) {
-            const mult = this.getGrowthMultiplier();
-            return (Date.now() - plot.plantedAt) / 1000 * mult;
+            return (Date.now() - plot.plantedAt) / 1000 * this.getGrowthMultiplier();
         }
 
         getGrowthMultiplier() {
@@ -1100,18 +1142,57 @@
             
             const cycles = Math.min(cfg.max, Math.floor(elapsed / interval));
             const total = cycles * animal.count;
-            
             const sellValue = total * cfg.value;
+            
             this.state.coins += sellValue;
             this.state.stats.totalEarned += sellValue;
+            
             if (type === 'chickens' || type === 'ducks') this.state.stats.eggsCollected += total;
             if (type === 'cows') this.state.stats.milkCollected += total;
+            if (type === 'sheep') this.state.stats.woolCollected += total;
             
             animal.lastCollect = Date.now();
             
             this.audio.coin();
             this.spawnParticles(`+${cfg.product}×${total} +💰${sellValue}`, document.getElementById('pen-' + type));
-            this.markDirty('ach');
+            this.markDirty('shop', 'ach');
+            this.saveState();
+            this.renderAll();
+            this.checkAchievements();
+        }
+
+        collectAll() {
+            const now = Date.now();
+            let totalEarned = 0;
+            let totalItems = 0;
+            
+            ANIMAL_TYPES.forEach(type => {
+                const cfg = CONFIG.ANIMALS[type];
+                const animal = this.state.animals[type];
+                const elapsed = (now - animal.lastCollect) / 1000;
+                const interval = cfg.interval / 1000;
+                if (elapsed < interval) return;
+                
+                const cycles = Math.min(cfg.max, Math.floor(elapsed / interval));
+                const total = cycles * animal.count;
+                totalEarned += total * cfg.value;
+                totalItems += total;
+                
+                animal.lastCollect = now;
+                
+                if (type === 'chickens' || type === 'ducks') this.state.stats.eggsCollected += total;
+                if (type === 'cows') this.state.stats.milkCollected += total;
+                if (type === 'sheep') this.state.stats.woolCollected += total;
+            });
+            
+            if (totalEarned === 0) return;
+            
+            this.state.coins += totalEarned;
+            this.state.stats.totalEarned += totalEarned;
+            
+            this.audio.coin();
+            this.showToast(`🚜 Собрано ${totalItems}шт · +💰${totalEarned}`, 'success');
+            this.markDirty('shop', 'ach');
             this.saveState();
             this.renderAll();
             this.checkAchievements();
@@ -1211,7 +1292,6 @@
                     this.state.coins += bonus;
                     this.state.stats.totalEarned += bonus;
                     this.showToast(`📅 Ежедневный бонус! +${bonus}💰`, 'success');
-                    this.saveState();
                 }
                 this.state.lastDaily = today;
                 this.saveState();
@@ -1237,19 +1317,35 @@
 
         renderWeather() {
             const overlay = this.dom.weatherOverlay;
+            // Save current weather to avoid rebuilding unnecessarily
+            const sig = this.state.weather;
+            if (overlay._sig === sig) return;
+            overlay._sig = sig;
+            overlay.innerHTML = '';
+            
             if (this.state.weather === 'rainy') {
-                if (overlay.children.length === 0) {
-                    for (let i = 0; i < 40; i++) {
-                        const drop = document.createElement('div');
-                        drop.className = 'raindrop';
-                        drop.style.left = Math.random() * 100 + '%';
-                        drop.style.animationDelay = Math.random() * 0.6 + 's';
-                        drop.style.animationDuration = (0.5 + Math.random() * 0.4) + 's';
-                        overlay.appendChild(drop);
-                    }
+                for (let i = 0; i < 40; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'raindrop';
+                    drop.style.left = Math.random() * 100 + '%';
+                    drop.style.animationDelay = Math.random() * 0.6 + 's';
+                    drop.style.animationDuration = (0.5 + Math.random() * 0.4) + 's';
+                    overlay.appendChild(drop);
                 }
-            } else {
-                overlay.innerHTML = '';
+            }
+            
+            if (this.state.weather === 'cloudy' || this.state.weather === 'rainy') {
+                const numClouds = this.state.weather === 'rainy' ? 4 : 3;
+                for (let i = 0; i < numClouds; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.textContent = '☁️';
+                    cloud.style.top = (3 + i * 7) + '%';
+                    cloud.style.animationDuration = (25 + i * 10) + 's';
+                    cloud.style.animationDelay = (-i * 8) + 's';
+                    cloud.style.fontSize = (32 + Math.random() * 16) + 'px';
+                    overlay.appendChild(cloud);
+                }
             }
         }
 
@@ -1267,11 +1363,25 @@
             this.dom.map.classList.toggle('night-tint', period === 'night');
             this.dom.map.classList.toggle('dusk-tint', period === 'dusk' || period === 'dawn');
             
+            // Instant position on first init (no animation)
+            if (!this._skyInit) {
+                this.dom.celestial.style.transition = 'none';
+                this._skyInit = true;
+            }
+            
             const dayProgress = ((hour + 24 - 6) % 24) / 24;
             const leftPct = clamp(dayProgress * 100, 5, 95);
             const topPct = 20 + Math.sin(dayProgress * Math.PI) * 20;
             this.dom.celestial.style.left = leftPct + '%';
             this.dom.celestial.style.top = topPct + '%';
+            
+            // Restore transition after first paint
+            if (this._skyInit && !this._skyTransitionRestored) {
+                setTimeout(() => {
+                    this.dom.celestial.style.transition = '';
+                    this._skyTransitionRestored = true;
+                }, 50);
+            }
             
             if (period === 'night' && !this._starsAdded) {
                 this._starsAdded = true;
@@ -1353,27 +1463,47 @@
         }
 
         renderPenStatus() {
-            ['chickens', 'ducks', 'cows', 'sheep'].forEach(type => {
+            let totalReady = 0;
+            const now = Date.now();
+            
+            ANIMAL_TYPES.forEach(type => {
                 const cfg = CONFIG.ANIMALS[type];
                 const animal = this.state.animals[type];
-                const elapsed = (Date.now() - animal.lastCollect) / 1000;
-                const ready = elapsed >= cfg.interval / 1000;
                 const pen = document.getElementById('pen-' + type);
                 if (!pen) return;
+                
+                const elapsed = (now - animal.lastCollect) / 1000;
+                const interval = cfg.interval / 1000;
+                const ready = elapsed >= interval;
+                
                 pen.classList.toggle('ready', ready);
                 
-                let bubble = pen.querySelector('.bubble');
                 if (ready) {
+                    totalReady++;
+                    const cycles = Math.min(cfg.max, Math.floor(elapsed / interval));
+                    const total = cycles * animal.count;
+                    
+                    let bubble = pen.querySelector('.bubble');
                     if (!bubble) {
                         bubble = document.createElement('span');
                         bubble.className = 'bubble';
-                        bubble.textContent = cfg.product;
                         pen.appendChild(bubble);
                     }
-                } else if (bubble) {
-                    bubble.remove();
+                    bubble.textContent = `${cfg.product}×${total}`;
+                } else {
+                    const bubble = pen.querySelector('.bubble');
+                    if (bubble) bubble.remove();
                 }
             });
+            
+            // Collect-all button
+            const btn = this.dom.btnCollectAll;
+            if (totalReady > 0) {
+                btn.style.display = 'flex';
+                btn.querySelector('span').textContent = `Собрать (${totalReady})`;
+            } else {
+                btn.style.display = 'none';
+            }
         }
 
         renderShop() {
@@ -1442,7 +1572,9 @@
                 ['🐟 Рыба', s.fishCaught],
                 ['🥚 Яйца', s.eggsCollected],
                 ['🥛 Молоко', s.milkCollected],
+                ['🧶 Шерсть', s.woolCollected],
                 ['🏆 Достижения', `${Object.keys(this.state.achievements).length}/${Object.keys(CONFIG.ACHIEVEMENTS).length}`],
+                ['⏰ Время', Math.floor((this.state.playTime || 0) / 60) + ' мин'],
                 ['⭐ Уровень', this.state.level],
             ];
             this.dom.stats.innerHTML = items.map(([label, val]) => 
@@ -1480,18 +1612,35 @@
         saveState() { 
             try { localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(this.state)); } catch(e) {} 
         }
+
         loadState() {
             try {
                 const s = JSON.parse(localStorage.getItem(CONFIG.SAVE_KEY));
-                if (s && s.plots && s.plots.length === 12) {
-                    if (!s.stats) s.stats = { totalHarvested: 0, totalEarned: 0, totalPlanted: 0, fishCaught: 0, eggsCollected: 0, milkCollected: 0 };
-                    if (!s.animals) s.animals = { chickens: { count: 2, lastCollect: Date.now() }, ducks: { count: 2, lastCollect: Date.now() }, cows: { count: 2, lastCollect: Date.now() }, sheep: { count: 2, lastCollect: Date.now() } };
-                    if (!s.achievements) s.achievements = {};
-                    if (s.weather === undefined) s.weather = 'sunny';
-                    return s;
-                }
-            } catch(e) {}
-            return null;
+                if (!s || !s.plots || s.plots.length !== 12) return null;
+                
+                // Статистика: заполняем недостающие поля
+                if (!s.stats) s.stats = {};
+                STAT_KEYS.forEach(k => { if (s.stats[k] === undefined) s.stats[k] = 0; });
+                
+                // Животные: добавляем недостающих
+                if (!s.animals) s.animals = {};
+                const now = Date.now();
+                ANIMAL_TYPES.forEach(t => {
+                    if (!s.animals[t] || typeof s.animals[t].lastCollect !== 'number') {
+                        s.animals[t] = { count: 2, lastCollect: now };
+                    }
+                });
+                
+                // Прочее
+                if (!s.achievements) s.achievements = {};
+                if (s.weather === undefined) s.weather = 'sunny';
+                if (s.weatherChangedAt === undefined) s.weatherChangedAt = now;
+                if (s.playTime === undefined) s.playTime = 0;
+                if (s.inventory === undefined) s.inventory = {};
+                if (s.muted === undefined) s.muted = false;
+                
+                return s;
+            } catch(e) { return null; }
         }
 
         startLoop() {
