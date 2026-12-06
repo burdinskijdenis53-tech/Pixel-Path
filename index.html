@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#1e1409">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Pixel Path - Enhanced Farm</title>
+    <title>Pixel Path - Улучшенная Ферма</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -164,7 +164,7 @@
             justify-content: center;
             align-items: center;
             gap: 2px;
-            font-size: 26px;
+            font-size: 24px;
             cursor: pointer;
             box-shadow: inset 0 0 12px rgba(0,0,0,0.5), 2px 2px 0 rgba(0,0,0,0.3);
             transition: transform 0.15s;
@@ -181,7 +181,6 @@
         }
         .pen .animal { animation: peck 1.5s infinite ease-in-out; }
         .pen .animal:nth-child(2) { animation-delay: 0.4s; }
-        .pen .animal:nth-child(3) { animation-delay: 0.8s; }
         .pen .bubble {
             position: absolute;
             top: -18px;
@@ -615,17 +614,6 @@
             0% { transform: translateY(-20px); }
             100% { transform: translateY(100vh); }
         }
-        .cloud {
-            position: absolute;
-            font-size: 40px;
-            opacity: 0.6;
-            animation: cloudMove 30s linear infinite;
-            z-index: 3;
-        }
-        @keyframes cloudMove {
-            from { transform: translateX(-100px); }
-            to { transform: translateX(calc(100vw + 100px)); }
-        }
     </style>
 </head>
 <body>
@@ -640,14 +628,14 @@
             <div class="wood-box">💰 <span id="ui-coins">50</span></div>
             <div class="wood-box level-box">
                 <div class="level-row">
-                    <span>Lv <span id="ui-level">1</span></span>
+                    <span>Ур. <span id="ui-level">1</span></span>
                     <span style="font-size:16px;color:var(--text-dim)" id="ui-xp-text">0/20</span>
                 </div>
                 <div class="xp-bar"><div class="xp-fill" id="ui-xp"></div></div>
             </div>
         </div>
         <div style="display:flex;gap:6px;">
-            <div class="icon-btn" id="btn-sound" title="Sound">🔊</div>
+            <div class="icon-btn" id="btn-sound" title="Звук">🔊</div>
         </div>
     </div>
 
@@ -663,18 +651,28 @@
         <div class="sprite fly" style="top: 2%; left: 0; font-size: 20px; z-index: 4;">🐦</div>
         <div class="sprite fly" style="top: 8%; left: 0; font-size: 16px; animation-delay: 3s;">🐦</div>
 
-        <!-- Chicken pen -->
-        <div class="pen" id="pen-chickens" style="top: 28%; left: 8%; width: 78px; height: 56px;">
+        <!-- Загон для кур -->
+        <div class="pen" id="pen-chickens" style="top: 28%; left: 4%; width: 78px; height: 56px;">
             <span class="animal">🐔</span><span class="animal">🐔</span>
         </div>
 
-        <!-- Cow pen -->
-        <div class="pen" id="pen-cows" style="top: 28%; right: 8%; width: 78px; height: 56px;">
+        <!-- Загон для уток -->
+        <div class="pen" id="pen-ducks" style="top: 45%; left: 4%; width: 78px; height: 56px;">
+            <span class="animal">🦆</span><span class="animal">🦆</span>
+        </div>
+
+        <!-- Загон для коров -->
+        <div class="pen" id="pen-cows" style="top: 28%; right: 4%; width: 78px; height: 56px;">
             <span class="animal">🐄</span><span class="animal">🐄</span>
         </div>
 
-        <!-- Pond -->
-        <div class="water" id="pond" style="bottom: 26%; right: 8%; width: 90px; height: 70px;">
+        <!-- Загон для овец -->
+        <div class="pen" id="pen-sheep" style="top: 45%; right: 4%; width: 78px; height: 56px;">
+            <span class="animal">🐑</span><span class="animal">🐑</span>
+        </div>
+
+        <!-- Пруд -->
+        <div class="water" id="pond" style="bottom: 26%; right: 6%; width: 90px; height: 70px;">
             <span style="font-size:28px;">🦆</span>
         </div>
 
@@ -685,10 +683,9 @@
         <div class="sprite bob" style="bottom: 12%; left: 4%; animation-delay: 1s;">🪨</div>
         <div class="sprite bob" style="bottom: 8%; right: 3%; animation-delay: 0.3s; font-size: 28px;">🌻</div>
 
-        <!-- Farmer -->
+        <!-- Фермер -->
         <div class="sprite bob" style="top: 47%; left: 45%; z-index: 50; font-size: 44px;" id="farmer">🧑‍🌾</div>
 
-        <!-- Plots will be injected -->
         <div id="plots-container"></div>
 
         <div class="weather-overlay" id="weather-overlay"></div>
@@ -696,10 +693,10 @@
 
     <div class="bottom-panel">
         <div class="tabs">
-            <div class="tab active" data-tab="shop">🛒 Shop</div>
-            <div class="tab" data-tab="inv">📦 Inv</div>
-            <div class="tab" data-tab="ach">🏆 Ach</div>
-            <div class="tab" data-tab="stats">📊 Info</div>
+            <div class="tab active" data-tab="shop">🛒 Магазин</div>
+            <div class="tab" data-tab="inv">🎒 Сумка</div>
+            <div class="tab" data-tab="ach">🏆 Достижения</div>
+            <div class="tab" data-tab="stats">📊 Инфо</div>
         </div>
         <div class="tab-content active" id="tab-shop">
             <div class="shop-scroll" id="ui-shop"></div>
@@ -718,61 +715,63 @@
 
 <div class="modal-overlay" id="ui-modal">
     <div class="modal-box">
-        <div class="modal-title" id="ui-modal-title">Plant a Seed</div>
+        <div class="modal-title" id="ui-modal-title">Посадить семена</div>
         <div class="modal-list" id="ui-modal-list"></div>
-        <button class="close-btn" id="ui-modal-close">Cancel</button>
+        <button class="close-btn" id="ui-modal-close">Отмена</button>
     </div>
 </div>
 
 <div class="toast" id="ui-toast"></div>
-<div class="levelup-banner" id="ui-levelup">⭐ LEVEL UP! ⭐</div>
+<div class="levelup-banner" id="ui-levelup">⭐ НОВЫЙ УРОВЕНЬ! ⭐</div>
 
 <script>
 (function() {
     'use strict';
 
-    // ============ CONFIG ============
+    // ============ КОНФИГУРАЦИЯ ============
     const CONFIG = {
         CROPS: {
-            wheat:      { name: 'Wheat',  emoji: '🌾', growTime: 10,  cost: 5,   sell: 15,  xp: 2,  unlock: 1 },
-            carrot:     { name: 'Carrot', emoji: '🥕', growTime: 25,  cost: 15,  sell: 40,  xp: 5,  unlock: 1 },
-            corn:       { name: 'Corn',   emoji: '🌽', growTime: 45,  cost: 35,  sell: 90,  xp: 10, unlock: 2 },
-            strawberry: { name: 'Berry',  emoji: '🍓', growTime: 35,  cost: 25,  sell: 65,  xp: 8,  unlock: 3 },
-            tomato:     { name: 'Tomato', emoji: '🍅', growTime: 70,  cost: 70,  sell: 180, xp: 18, unlock: 4 },
-            grape:      { name: 'Grape',  emoji: '🍇', growTime: 90,  cost: 90,  sell: 240, xp: 25, unlock: 5 },
-            pumpkin:    { name: 'Pumpkin',emoji: '🎃', growTime: 120, cost: 150, sell: 400, xp: 40, unlock: 6 },
+            wheat:      { name: 'Пшеница',   emoji: '🌾', growTime: 10,  cost: 5,   sell: 15,  xp: 2,  unlock: 1 },
+            carrot:     { name: 'Морковь',   emoji: '🥕', growTime: 25,  cost: 15,  sell: 40,  xp: 5,  unlock: 1 },
+            corn:       { name: 'Кукуруза',  emoji: '🌽', growTime: 45,  cost: 35,  sell: 90,  xp: 10, unlock: 2 },
+            strawberry: { name: 'Клубника',  emoji: '🍓', growTime: 35,  cost: 25,  sell: 65,  xp: 8,  unlock: 3 },
+            potato:     { name: 'Картофель', emoji: '🥔', growTime: 50,  cost: 45,  sell: 110, xp: 12, unlock: 4 },
+            tomato:     { name: 'Помидор',   emoji: '🍅', growTime: 70,  cost: 70,  sell: 180, xp: 18, unlock: 5 },
+            pumpkin:    { name: 'Тыква',     emoji: '🎃', growTime: 120, cost: 150, sell: 400, xp: 40, unlock: 6 },
         },
         LEVEL_XP: [0, 20, 60, 140, 280, 500, 850, 1300, 2000, 3000, 4500, 6500],
         ACHIEVEMENTS: {
-            first_harvest:  { name: 'First Harvest',   icon: '🌾', desc: 'Harvest 1 crop',           reward: 20,  check: s => s.stats.totalHarvested >= 1 },
-            harvest_10:     { name: 'Green Thumb',      icon: '🌱', desc: 'Harvest 10 crops',         reward: 50,  check: s => s.stats.totalHarvested >= 10 },
-            harvest_100:    { name: 'Master Farmer',    icon: '🏅', desc: 'Harvest 100 crops',        reward: 300, check: s => s.stats.totalHarvested >= 100 },
-            earn_100:       { name: 'Small Business',   icon: '💵', desc: 'Earn 100 coins total',     reward: 30,  check: s => s.stats.totalEarned >= 100 },
-            earn_1000:      { name: 'Entrepreneur',     icon: '💰', desc: 'Earn 1000 coins total',    reward: 100, check: s => s.stats.totalEarned >= 1000 },
-            earn_10000:     { name: 'Tycoon',           icon: '🏦', desc: 'Earn 10000 coins total',   reward: 500, check: s => s.stats.totalEarned >= 10000 },
-            level_5:        { name: 'Experienced',      icon: '⭐', desc: 'Reach level 5',            reward: 80,  check: s => s.level >= 5 },
-            level_10:       { name: 'Legend',           icon: '🌟', desc: 'Reach level 10',           reward: 300, check: s => s.level >= 10 },
-            first_fish:     { name: 'Fisherman',        icon: '🎣', desc: 'Catch first fish',         reward: 25,  check: s => s.stats.fishCaught >= 1 },
-            fish_10:        { name: 'Angler',           icon: '🐟', desc: 'Catch 10 fish',            reward: 100, check: s => s.stats.fishCaught >= 10 },
-            first_egg:      { name: 'Egg Collector',    icon: '🥚', desc: 'Collect first egg',        reward: 20,  check: s => s.stats.eggsCollected >= 1 },
-            first_milk:     { name: 'Dairy Farmer',     icon: '🥛', desc: 'Collect first milk',       reward: 20,  check: s => s.stats.milkCollected >= 1 },
+            first_harvest:  { name: 'Первый урожай',   icon: '🌾', desc: 'Собрать 1 культуру',           reward: 20,  check: s => s.stats.totalHarvested >= 1 },
+            harvest_10:     { name: 'Зеленый палец',   icon: '🌱', desc: 'Собрать 10 культур',         reward: 50,  check: s => s.stats.totalHarvested >= 10 },
+            harvest_100:    { name: 'Мастер-фермер',   icon: '🏅', desc: 'Собрать 100 культур',        reward: 300, check: s => s.stats.totalHarvested >= 100 },
+            earn_100:       { name: 'Малый бизнес',    icon: '💵', desc: 'Заработать 100 монет',     reward: 30,  check: s => s.stats.totalEarned >= 100 },
+            earn_1000:      { name: 'Предприниматель', icon: '💰', desc: 'Заработать 1000 монет',    reward: 100, check: s => s.stats.totalEarned >= 1000 },
+            earn_10000:     { name: 'Магнат',          icon: '🏦', desc: 'Заработать 10000 монет',   reward: 500, check: s => s.stats.totalEarned >= 10000 },
+            level_5:        { name: 'Опытный',         icon: '⭐', desc: 'Достичь 5 уровня',            reward: 80,  check: s => s.level >= 5 },
+            level_10:       { name: 'Легенда',         icon: '🌟', desc: 'Достичь 10 уровня',           reward: 300, check: s => s.level >= 10 },
+            first_fish:     { name: 'Рыбак',           icon: '🎣', desc: 'Поймать 1 рыбу',         reward: 25,  check: s => s.stats.fishCaught >= 1 },
+            fish_10:        { name: 'Ангулер',         icon: '🐟', desc: 'Поймать 10 рыб',            reward: 100, check: s => s.stats.fishCaught >= 10 },
+            first_egg:      { name: 'Сборщик яиц',     icon: '🥚', desc: 'Собрать 1 яйцо',        reward: 20,  check: s => s.stats.eggsCollected >= 1 },
+            first_milk:     { name: 'Дояр',            icon: '🥛', desc: 'Собрать 1 молоко',       reward: 20,  check: s => s.stats.milkCollected >= 1 },
         },
         FISH: [
-            { emoji: '🐟', name: 'Fish',      value: 15,  chance: 0.5 },
-            { emoji: '🐠', name: 'Tropical',  value: 35,  chance: 0.25 },
-            { emoji: '🐡', name: 'Pufferfish',value: 80,  chance: 0.15 },
-            { emoji: '🦑', name: 'Squid',     value: 180, chance: 0.07 },
-            { emoji: '🦈', name: 'Shark',     value: 500, chance: 0.03 },
+            { emoji: '🐟', name: 'Рыба',       value: 15,  chance: 0.5 },
+            { emoji: '🐠', name: 'Тропическая',value: 35,  chance: 0.25 },
+            { emoji: '🐡', name: 'Рыба-еж',    value: 80,  chance: 0.15 },
+            { emoji: '🦑', name: 'Кальмар',    value: 180, chance: 0.07 },
+            { emoji: '🦈', name: 'Акула',      value: 500, chance: 0.03 },
         ],
         ANIMALS: {
             chickens: { emoji: '🐔', interval: 30000, product: '🥚', value: 25, max: 5 },
+            ducks:    { emoji: '🦆', interval: 40000, product: '🥚', value: 35, max: 5 },
             cows:     { emoji: '🐄', interval: 60000, product: '🥛', value: 70, max: 5 },
+            sheep:    { emoji: '🐑', interval: 90000, product: '🧶', value: 120, max: 5 },
         },
         SAVE_KEY: 'pixel_path_enhanced_v1',
         TICK_RATE: 100,
     };
 
-    // ============ AUDIO ============
+    // ============ АУДИО ============
     class AudioEngine {
         constructor() {
             this.ctx = null;
@@ -816,7 +815,6 @@
         splash() { this.play(200, 'sine', 0.2, 0.1); }
     }
 
-    // ============ HELPERS ============
     const fmt = (n) => {
         if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
         if (n >= 1000) return (n/1000).toFixed(1) + 'K';
@@ -825,14 +823,11 @@
     const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-    // ============ GAME ============
+    // ============ ИГРА ============
     class Game {
         constructor() {
             this.audio = new AudioEngine();
-            
-            // Build plot DOM first
             this.buildPlots();
-            
             this.state = this.loadState() || this.getInitialState();
             
             this.dom = {
@@ -856,7 +851,9 @@
                 celestial: document.getElementById('celestial'),
                 weatherOverlay: document.getElementById('weather-overlay'),
                 penChickens: document.getElementById('pen-chickens'),
+                penDucks: document.getElementById('pen-ducks'),
                 penCows: document.getElementById('pen-cows'),
+                penSheep: document.getElementById('pen-sheep'),
                 pond: document.getElementById('pond'),
                 farmer: document.getElementById('farmer'),
                 btnSound: document.getElementById('btn-sound'),
@@ -873,14 +870,12 @@
             this.audio.muted = this.state.muted || false;
             this.updateSoundBtn();
 
-            this.initPWA();
             this.bindEvents();
             this.checkDaily();
             this.updateSky();
             this.renderAll();
             this.startLoop();
 
-            // Initial celestial position
             setTimeout(() => this.updateCelestial(), 100);
         }
 
@@ -914,11 +909,15 @@
                 stats: { totalHarvested: 0, totalEarned: 0, totalPlanted: 0, fishCaught: 0, eggsCollected: 0, milkCollected: 0 },
                 animals: {
                     chickens: { count: 2, lastCollect: Date.now() },
-                    cows: { count: 2, lastCollect: Date.now() },
+                    ducks:    { count: 2, lastCollect: Date.now() },
+                    cows:     { count: 2, lastCollect: Date.now() },
+                    sheep:    { count: 2, lastCollect: Date.now() },
                 },
                 lastDaily: null,
                 muted: false,
                 playTime: 0,
+                weather: 'sunny',
+                weatherChangedAt: Date.now()
             };
         }
 
@@ -947,7 +946,9 @@
             });
 
             this.dom.penChickens.addEventListener('click', () => this.collectAnimal('chickens'));
+            this.dom.penDucks.addEventListener('click', () => this.collectAnimal('ducks'));
             this.dom.penCows.addEventListener('click', () => this.collectAnimal('cows'));
+            this.dom.penSheep.addEventListener('click', () => this.collectAnimal('sheep'));
             this.dom.pond.addEventListener('click', () => this.castLine());
 
             window.addEventListener('beforeunload', () => this.saveState());
@@ -967,7 +968,6 @@
             this.renderAll();
         }
 
-        // ============ GAME LOGIC ============
         handlePlotClick(index) {
             const plot = this.state.plots[index];
             if (!plot.crop) {
@@ -976,7 +976,7 @@
                 this.harvest(index);
             } else {
                 const left = Math.ceil(CONFIG.CROPS[plot.crop].growTime - this.getElapsed(plot));
-                this.showToast(`⏳ ${left}s left`);
+                this.showToast(`⏳ Осталось ${left} сек`);
             }
         }
 
@@ -986,13 +986,14 @@
         }
 
         getGrowthMultiplier() {
-            return this.state.weather === 'rainy' ? 1.5 : this.state.weather === 'sunny' ? 1.15 : 1.0;
+            const weather = this.state.weather || 'sunny';
+            return weather === 'rainy' ? 1.5 : weather === 'sunny' ? 1.15 : 1.0;
         }
 
         openPlantModal(index) {
             this.activePlotIndex = index;
             this.dom.modalList.innerHTML = '';
-            this.dom.modalTitle.textContent = '🌱 Plant a Seed';
+            this.dom.modalTitle.textContent = '🌱 Посадить семена';
             
             Object.entries(CONFIG.CROPS).forEach(([key, crop]) => {
                 const locked = crop.unlock > this.state.level;
@@ -1001,7 +1002,7 @@
                 btn.className = `modal-btn ${locked ? 'locked' : (canAfford ? '' : 'disabled')}`;
                 
                 if (locked) {
-                    btn.innerHTML = `<span>🔒 ${crop.name}</span> <span style="color:var(--danger)">Lv ${crop.unlock}</span>`;
+                    btn.innerHTML = `<span>🔒 ${crop.name}</span> <span style="color:var(--danger)">Ур. ${crop.unlock}</span>`;
                 } else {
                     btn.innerHTML = `<span>${crop.emoji} ${crop.name}</span> <span style="color:var(--text-gold)">💰 ${crop.cost}</span>`;
                 }
@@ -1025,7 +1026,7 @@
 
         plant(index, cropKey) {
             const crop = CONFIG.CROPS[cropKey];
-            if (this.state.coins < crop.cost) return this.showToast('Not enough coins!', 'error');
+            if (this.state.coins < crop.cost) return this.showToast('Не хватает монет!', 'error');
             
             this.state.coins -= crop.cost;
             this.state.plots[index] = { crop: cropKey, plantedAt: Date.now() };
@@ -1039,9 +1040,9 @@
 
         buySeed(cropKey) {
             const emptyIndex = this.state.plots.findIndex(p => !p.crop);
-            if (emptyIndex === -1) return this.showToast('No empty plots!', 'error');
+            if (emptyIndex === -1) return this.showToast('Нет свободных грядок!', 'error');
             const crop = CONFIG.CROPS[cropKey];
-            if (crop.unlock > this.state.level) return this.showToast(`Requires level ${crop.unlock}`, 'error');
+            if (crop.unlock > this.state.level) return this.showToast(`Нужен уровень ${crop.unlock}`, 'error');
             this.plant(emptyIndex, cropKey);
         }
 
@@ -1050,7 +1051,6 @@
             const cropKey = plot.crop;
             const crop = CONFIG.CROPS[cropKey];
             
-            // Golden crop: 8% chance for double
             const golden = Math.random() < 0.08;
             const amount = golden ? 2 : 1;
             
@@ -1061,7 +1061,7 @@
             this.addXP(crop.xp * amount);
             this.audio.harvest();
             this.spawnParticles(golden ? `✨+${amount} ${crop.emoji}` : `+1 ${crop.emoji}`, this.dom.plots[index]);
-            if (golden) this.showToast('✨ Golden harvest!', 'success');
+            if (golden) this.showToast('✨ Золотой урожай!', 'success');
             
             this.markDirty('inv', 'ach');
             this.saveState();
@@ -1094,20 +1094,18 @@
             
             if (elapsed < interval) {
                 const left = Math.ceil(interval - elapsed);
-                this.showToast(`⏳ ${left}s until ready`);
+                this.showToast(`⏳ Ждать ${left} сек`);
                 return;
             }
             
-            // Collect based on time passed (up to max)
             const cycles = Math.min(cfg.max, Math.floor(elapsed / interval));
             const total = cycles * animal.count;
             
-            // Randomly choose: sell directly or add to inventory
             const sellValue = total * cfg.value;
             this.state.coins += sellValue;
             this.state.stats.totalEarned += sellValue;
-            this.state.stats.eggsCollected += (type === 'chickens' ? total : 0);
-            this.state.stats.milkCollected += (type === 'cows' ? total : 0);
+            if (type === 'chickens' || type === 'ducks') this.state.stats.eggsCollected += total;
+            if (type === 'cows') this.state.stats.milkCollected += total;
             
             animal.lastCollect = Date.now();
             
@@ -1123,7 +1121,6 @@
             if (this.fishing) return;
             this.fishing = true;
             
-            // Ripple
             const ripple = document.createElement('div');
             ripple.className = 'ripple';
             this.dom.pond.appendChild(ripple);
@@ -1137,13 +1134,11 @@
                 this.fishing = false;
                 this.dom.pond.style.filter = '';
                 
-                // 20% chance of nothing
                 if (Math.random() < 0.2) {
-                    this.showToast('🎣 Nothing... try again!');
+                    this.showToast('🎣 Ничего... попробуй еще!');
                     return;
                 }
                 
-                // Pick fish by chance
                 const roll = Math.random();
                 let acc = 0;
                 let caught = null;
@@ -1159,7 +1154,7 @@
                 
                 this.audio.fish();
                 this.spawnParticles(`${caught.emoji} +💰${caught.value}`, this.dom.pond);
-                this.showToast(`${caught.emoji} Caught a ${caught.name}! +${caught.value}💰`, 'success');
+                this.showToast(`${caught.emoji} Поймана ${caught.name}! +${caught.value}💰`, 'success');
                 this.markDirty('shop', 'ach');
                 this.saveState();
                 this.renderAll();
@@ -1211,12 +1206,11 @@
         checkDaily() {
             const today = new Date().toDateString();
             if (this.state.lastDaily !== today) {
-                // First time today
                 if (this.state.lastDaily) {
                     const bonus = 25 + this.state.level * 10;
                     this.state.coins += bonus;
                     this.state.stats.totalEarned += bonus;
-                    this.showToast(`📅 Daily bonus! +${bonus}💰`, 'success');
+                    this.showToast(`📅 Ежедневный бонус! +${bonus}💰`, 'success');
                     this.saveState();
                 }
                 this.state.lastDaily = today;
@@ -1224,19 +1218,17 @@
             }
         }
 
-        // ============ WEATHER & SKY ============
         updateWeather() {
-            // Called from loop
             if (!this.state.weather) this.state.weather = 'sunny';
             if (!this.state.weatherChangedAt) this.state.weatherChangedAt = Date.now();
             
-            // Change weather every 90s
             if (Date.now() - this.state.weatherChangedAt > 90000) {
                 const weathers = ['sunny', 'sunny', 'sunny', 'cloudy', 'rainy'];
                 const newWeather = rand(weathers);
                 if (newWeather !== this.state.weather) {
+                    const wName = newWeather === 'sunny' ? 'Солнечно' : newWeather === 'rainy' ? 'Дождь' : 'Облачно';
                     this.state.weather = newWeather;
-                    this.showToast(`🌤️ Weather: ${newWeather}`);
+                    this.showToast(`🌤️ Погода: ${wName}`);
                 }
                 this.state.weatherChangedAt = Date.now();
             }
@@ -1272,18 +1264,15 @@
             
             this.dom.sky.className = period;
             this.dom.celestial.textContent = celestial;
-            
             this.dom.map.classList.toggle('night-tint', period === 'night');
             this.dom.map.classList.toggle('dusk-tint', period === 'dusk' || period === 'dawn');
             
-            // Position celestial based on hour
             const dayProgress = ((hour + 24 - 6) % 24) / 24;
             const leftPct = clamp(dayProgress * 100, 5, 95);
             const topPct = 20 + Math.sin(dayProgress * Math.PI) * 20;
             this.dom.celestial.style.left = leftPct + '%';
             this.dom.celestial.style.top = topPct + '%';
             
-            // Stars at night
             if (period === 'night' && !this._starsAdded) {
                 this._starsAdded = true;
                 for (let i = 0; i < 30; i++) {
@@ -1297,7 +1286,6 @@
             }
         }
 
-        // ============ RENDER ============
         renderAll() {
             this.renderTop();
             this.renderPlots();
@@ -1357,7 +1345,6 @@
                     }
                 }
                 
-                // Update progress
                 if (plot.crop && !this.isReady(plot)) {
                     const fill = el.querySelector('.progress-fill');
                     if (fill) fill.style.width = this.getProgress(plot) + '%';
@@ -1366,15 +1353,15 @@
         }
 
         renderPenStatus() {
-            ['chickens', 'cows'].forEach(type => {
+            ['chickens', 'ducks', 'cows', 'sheep'].forEach(type => {
                 const cfg = CONFIG.ANIMALS[type];
                 const animal = this.state.animals[type];
                 const elapsed = (Date.now() - animal.lastCollect) / 1000;
                 const ready = elapsed >= cfg.interval / 1000;
                 const pen = document.getElementById('pen-' + type);
+                if (!pen) return;
                 pen.classList.toggle('ready', ready);
                 
-                // Update bubble
                 let bubble = pen.querySelector('.bubble');
                 if (ready) {
                     if (!bubble) {
@@ -1399,7 +1386,7 @@
                 if (locked) {
                     el.innerHTML = `
                         <div class="icon">🔒</div>
-                        <div class="lock-label">Lv${crop.unlock}</div>
+                        <div class="lock-label">Ур. ${crop.unlock}</div>
                     `;
                 } else {
                     el.innerHTML = `
@@ -1417,7 +1404,7 @@
             const entries = Object.entries(this.state.inventory).filter(([, n]) => n > 0);
             
             if (entries.length === 0) {
-                this.dom.inv.innerHTML = '<div style="color: var(--text-dim); font-size: 18px; padding: 10px;">Empty... harvest something! 🌾</div>';
+                this.dom.inv.innerHTML = '<div style="color: var(--text-dim); font-size: 18px; padding: 10px;">Сумка пуста... Соберите урожай! 🌾</div>';
             } else {
                 entries.forEach(([key, count]) => {
                     const crop = CONFIG.CROPS[key];
@@ -1449,14 +1436,14 @@
         renderStats() {
             const s = this.state.stats;
             const items = [
-                ['🌾 Harvested', s.totalHarvested],
-                ['💰 Earned', fmt(s.totalEarned)],
-                ['🌱 Planted', s.totalPlanted],
-                ['🐟 Fish', s.fishCaught],
-                ['🥚 Eggs', s.eggsCollected],
-                ['🥛 Milk', s.milkCollected],
-                ['🏆 Achievements', `${Object.keys(this.state.achievements).length}/${Object.keys(CONFIG.ACHIEVEMENTS).length}`],
-                ['⭐ Level', this.state.level],
+                ['🌾 Урожай', s.totalHarvested],
+                ['💰 Заработано', fmt(s.totalEarned)],
+                ['🌱 Посажено', s.totalPlanted],
+                ['🐟 Рыба', s.fishCaught],
+                ['🥚 Яйца', s.eggsCollected],
+                ['🥛 Молоко', s.milkCollected],
+                ['🏆 Достижения', `${Object.keys(this.state.achievements).length}/${Object.keys(CONFIG.ACHIEVEMENTS).length}`],
+                ['⭐ Уровень', this.state.level],
             ];
             this.dom.stats.innerHTML = items.map(([label, val]) => 
                 `<div class="stat-box"><span>${label}</span><span class="val">${val}</span></div>`
@@ -1483,7 +1470,6 @@
             this._toastTimer = setTimeout(() => { this.dom.toast.className = 'toast'; }, 2200);
         }
 
-        // ============ UTILS ============
         isReady(plot) { 
             return plot.crop ? this.getElapsed(plot) >= CONFIG.CROPS[plot.crop].growTime : false; 
         }
@@ -1498,9 +1484,8 @@
             try {
                 const s = JSON.parse(localStorage.getItem(CONFIG.SAVE_KEY));
                 if (s && s.plots && s.plots.length === 12) {
-                    // Migrate old saves
                     if (!s.stats) s.stats = { totalHarvested: 0, totalEarned: 0, totalPlanted: 0, fishCaught: 0, eggsCollected: 0, milkCollected: 0 };
-                    if (!s.animals) s.animals = { chickens: { count: 2, lastCollect: Date.now() }, cows: { count: 2, lastCollect: Date.now() } };
+                    if (!s.animals) s.animals = { chickens: { count: 2, lastCollect: Date.now() }, ducks: { count: 2, lastCollect: Date.now() }, cows: { count: 2, lastCollect: Date.now() }, sheep: { count: 2, lastCollect: Date.now() } };
                     if (!s.achievements) s.achievements = {};
                     if (s.weather === undefined) s.weather = 'sunny';
                     return s;
@@ -1518,18 +1503,15 @@
                     lastTick = now;
                     this.state.playTime = (this.state.playTime || 0) + CONFIG.TICK_RATE / 1000;
                     
-                    // Cheap updates every tick
                     this.renderTop();
                     this.renderPlots();
                     this.renderPenStatus();
                     
-                    // Weather every 5s
                     if (now - (this._lastWeatherCheck || 0) > 5000) {
                         this._lastWeatherCheck = now;
                         this.updateWeather();
                     }
                     
-                    // Sky every 30s
                     if (now - lastSkyUpdate > 30000) {
                         lastSkyUpdate = now;
                         this.updateSky();
@@ -1539,32 +1521,7 @@
             };
             requestAnimationFrame(loop);
             
-            // Save every 10s
             setInterval(() => this.saveState(), 10000);
-        }
-
-        // ============ PWA ============
-        initPWA() {
-            try {
-                const manifest = {
-                    name: "Pixel Path Enhanced",
-                    short_name: "PixelPath",
-                    start_url: ".",
-                    display: "standalone",
-                    background_color: "#1e1409",
-                    theme_color: "#1e1409",
-                    icons: [{
-                        src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgZmlsbD0iIzFlMTQwOSIvPjxyZWN0IHg9IjQ4IiB5PSI0OCIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjNWEzZjIyIi8+PHJlY3QgeD0iNzIiIHk9IjcyIiB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIGZpbGw9IiM0YWRlODAiLz48L3N2Zz4=",
-                        sizes: "192x192",
-                        type: "image/svg+xml"
-                    }]
-                };
-                const manifestURL = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type: 'application/json'}));
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = manifestURL;
-                document.head.appendChild(link);
-            } catch(e) { console.log('PWA init failed:', e); }
         }
     }
 
@@ -1574,4 +1531,4 @@
 })();
 </script>
 </body>
-            </html>
+    </html>
