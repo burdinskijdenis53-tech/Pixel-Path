@@ -6,20 +6,17 @@
     <meta name="theme-color" content="#1e1409">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Pixel Path - Pro Edition</title>
+    <title>Pixel Path - Enhanced Farm</title>
     
-    <!-- Подключение пиксельного шрифта -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
     
     <style>
-        /* =========================================
-           ПРОФЕССИОНАЛЬНЫЙ CSS АРХИТЕКТУРА
-           ========================================= */
         :root {
             --bg-main: #1e1409;
             --bg-panel: #3a2a1a;
+            --bg-panel-dark: #2b1a0c;
             --border-dark: #1a0f05;
             --border-light: #6b4a28;
             --grass: #5c9e4d;
@@ -27,7 +24,10 @@
             --dirt: #8b5a2b;
             --text-gold: #ffcc00;
             --text-white: #ffffff;
+            --text-dim: #a38c6b;
+            --xp: #4ade80;
             --font-pixel: 'VT323', monospace;
+            --danger: #ff6b6b;
         }
 
         * {
@@ -48,10 +48,9 @@
             height: 100dvh;
             overflow: hidden;
             color: var(--text-white);
-            font-size: 24px; /* Базовый размер для VT323 */
+            font-size: 22px;
         }
 
-        /* Главный контейнер игры */
         #app {
             position: relative;
             width: 100%;
@@ -63,78 +62,167 @@
             overflow: hidden;
         }
 
-        /* --- ИГРОВОЕ ПОЛЕ --- */
+        /* ===== SKY ===== */
+        #sky {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 18%;
+            z-index: 1;
+            transition: background 3s ease;
+            background: linear-gradient(to bottom, #87ceeb, #b0e0e6);
+        }
+        #sky.dawn { background: linear-gradient(to bottom, #ff9966, #ffb380); }
+        #sky.day { background: linear-gradient(to bottom, #87ceeb, #b0e0e6); }
+        #sky.dusk { background: linear-gradient(to bottom, #6a5acd, #ff7f50); }
+        #sky.night { background: linear-gradient(to bottom, #0a0e27, #1a1f3a); }
+
+        #celestial {
+            position: absolute;
+            font-size: 32px;
+            top: 20%;
+            transition: left 20s linear, top 20s linear;
+            filter: drop-shadow(0 0 8px rgba(255,215,0,0.7));
+            z-index: 2;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            width: 2px; height: 2px;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+        #sky.night .star { opacity: 0.9; }
+
+        /* ===== MAP ===== */
         #map {
             position: absolute;
             inset: 0;
+            top: 15%;
             background-image: 
-                linear-gradient(45deg, var(--grass-dark) 25%, transparent 25%, transparent 75%, var(--grass-dark) 75%, var(--grass-dark)),
-                linear-gradient(45deg, var(--grass-dark) 25%, transparent 25%, transparent 75%, var(--grass-dark) 75%, var(--grass-dark));
+                linear-gradient(45deg, var(--grass-dark) 25%, transparent 25%, transparent 75%, var(--grass-dark) 75%),
+                linear-gradient(45deg, var(--grass-dark) 25%, transparent 25%, transparent 75%, var(--grass-dark) 75%);
             background-size: 32px 32px;
             background-position: 0 0, 16px 16px;
             z-index: 1;
+            transition: filter 2s;
         }
+        #map.night-tint { filter: brightness(0.55) hue-rotate(-15deg); }
+        #map.dusk-tint { filter: brightness(0.85) sepia(0.2); }
 
-        /* Тропинки из земли */
         .path {
             position: absolute;
             background: var(--dirt);
             border: 2px solid #6e4118;
             border-radius: 4px;
             z-index: 2;
+            opacity: 0.85;
         }
         .path-v { top: 20%; bottom: 0; left: 45%; width: 10%; }
         .path-h1 { top: 25%; left: 20%; right: 20%; height: 8%; }
         .path-h2 { top: 55%; left: 15%; right: 15%; height: 8%; }
 
-        /* --- ОБЪЕКТЫ (Спрайты) --- */
+        /* ===== SPRITES ===== */
         .sprite {
             position: absolute;
-            font-size: 40px;
+            font-size: 38px;
             z-index: 10;
-            filter: drop-shadow(3px 5px 0 rgba(0,0,0,0.4));
-            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            animation: bob 3s infinite ease-in-out alternate;
+            filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.4));
+            transition: transform 0.2s;
         }
-        .sprite:hover { transform: scale(1.1) translateY(-5px); }
-        
-        /* Анимация покачивания для декора */
+        .sprite.bob { animation: bob 3s infinite ease-in-out alternate; }
+        .sprite.sway { animation: sway 4s infinite ease-in-out; }
+        .sprite.fly { animation: fly 12s linear infinite; }
+
         @keyframes bob {
             0% { transform: translateY(0); }
             100% { transform: translateY(-4px); }
         }
+        @keyframes sway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        @keyframes fly {
+            0% { transform: translateX(-10vw) translateY(0); }
+            50% { transform: translateX(50vw) translateY(-30px); }
+            100% { transform: translateX(110vw) translateY(0); }
+        }
+        @keyframes peck {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(4px) rotate(-5deg); }
+        }
 
-        /* Загоны для животных */
+        /* Animals in pens */
         .pen {
             position: absolute;
-            background: rgba(0, 0, 0, 0.15);
+            background: rgba(0, 0, 0, 0.18);
             border: 4px solid #5a3f22;
-            border-radius: 8px;
+            border-radius: 10px;
             z-index: 5;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 32px;
-            gap: 4px;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            gap: 2px;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.5), 2px 2px 0 rgba(0,0,0,0.3);
+            transition: transform 0.15s;
+            padding: 4px;
+        }
+        .pen:active { transform: scale(0.95); }
+        .pen.ready {
+            border-color: var(--text-gold);
+            animation: penGlow 1.2s infinite alternate;
+        }
+        @keyframes penGlow {
+            from { box-shadow: inset 0 0 12px rgba(0,0,0,0.5), 0 0 8px var(--text-gold); }
+            to { box-shadow: inset 0 0 12px rgba(0,0,0,0.5), 0 0 20px var(--text-gold); }
+        }
+        .pen .animal { animation: peck 1.5s infinite ease-in-out; }
+        .pen .animal:nth-child(2) { animation-delay: 0.4s; }
+        .pen .animal:nth-child(3) { animation-delay: 0.8s; }
+        .pen .bubble {
+            position: absolute;
+            top: -18px;
+            right: -6px;
+            font-size: 18px;
+            animation: bob 1s infinite alternate;
         }
 
-        /* Вода */
+        /* Water / Pond */
         .water {
             position: absolute;
-            background: #3b8dbf;
-            border: 4px solid #246180;
+            background: radial-gradient(ellipse at center, #4a9ed9, #246180);
+            border: 4px solid #1a4560;
             border-radius: 50%;
             z-index: 5;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
             animation: waterWave 4s infinite linear;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+        }
+        .water:active { transform: scale(0.95); }
+        .water:hover { filter: brightness(1.1); }
+        .water .ripple {
+            position: absolute;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            animation: ripple 1s ease-out;
+        }
+        @keyframes ripple {
+            from { width: 10px; height: 10px; opacity: 1; }
+            to { width: 100%; height: 100%; opacity: 0; }
         }
         @keyframes waterWave {
             0%, 100% { border-radius: 50% 50% 50% 50%; }
             50% { border-radius: 45% 55% 45% 55%; }
         }
 
-        /* --- ГРЯДКИ --- */
+        /* ===== PLOTS ===== */
         .plot-container {
             position: absolute;
             width: 52px;
@@ -145,7 +233,7 @@
         .plot {
             width: 100%;
             height: 100%;
-            background: #5a3f22;
+            background: linear-gradient(135deg, #6b4a28, #4a3218);
             border: 3px solid #2b1a0c;
             border-radius: 6px;
             display: flex;
@@ -157,132 +245,254 @@
             position: relative;
             overflow: hidden;
         }
-        
-        .plot:active { transform: scale(0.9); box-shadow: inset 0 0 25px rgba(0,0,0,0.8); }
-        .plot.empty::after { content: '🕳️'; font-size: 24px; opacity: 0.5; }
+        .plot:active { transform: scale(0.9); }
+        .plot.empty::after { content: '🕳️'; font-size: 22px; opacity: 0.5; }
         
         .plot .crop-icon {
-            font-size: 32px;
+            font-size: 30px;
             filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.5));
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.3s;
         }
 
-        /* Состояние "Готово к сбору" */
         .plot.ready {
             border-color: var(--text-gold);
             box-shadow: 0 0 20px var(--text-gold), inset 0 0 10px var(--text-gold);
             animation: glow 1.5s infinite alternate;
         }
         .plot.ready .crop-icon { animation: bounce 1s infinite; }
-        
         @keyframes glow { from { box-shadow: 0 0 5px var(--text-gold); } to { box-shadow: 0 0 25px var(--text-gold); } }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
-        /* Прогресс бар */
-        .progress-bar {
+        .plot .progress-bar {
             position: absolute;
             bottom: 0; left: 0; right: 0;
             height: 6px;
             background: #1a0f05;
             z-index: 2;
         }
-        .progress-fill {
+        .plot .progress-fill {
             height: 100%;
-            background: #4ade80;
+            background: linear-gradient(90deg, #4ade80, #86efac);
             width: 0%;
             transition: width 0.3s linear;
         }
 
-        /* --- UI СЛОЙ --- */
+        /* ===== UI TOP ===== */
         .ui-top {
             position: absolute;
-            top: max(15px, env(safe-area-inset-top));
-            left: 15px; right: 15px;
+            top: max(10px, env(safe-area-inset-top));
+            left: 10px; right: 10px;
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
             z-index: 100;
             pointer-events: none;
+            gap: 8px;
         }
+        .ui-top > * { pointer-events: auto; }
 
         .wood-box {
             background: var(--bg-panel);
-            border: 4px solid var(--border-dark);
+            border: 3px solid var(--border-dark);
             box-shadow: 
                 inset 2px 2px 0 var(--border-light),
                 inset -2px -2px 0 rgba(0,0,0,0.5),
-                4px 4px 0 rgba(0,0,0,0.4);
-            padding: 8px 16px;
+                3px 3px 0 rgba(0,0,0,0.4);
+            padding: 6px 12px;
             color: var(--text-gold);
-            font-size: 28px;
+            font-size: 24px;
             text-shadow: 2px 2px 0 #000;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
-        /* --- НИЖНЯЯ ПАНЕЛЬ --- */
+        .level-box {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 130px;
+        }
+        .level-row { display: flex; justify-content: space-between; align-items: center; }
+        .xp-bar {
+            height: 8px;
+            background: #1a0f05;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+        }
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ade80, #86efac);
+            width: 0%;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 6px #4ade80;
+        }
+
+        .icon-btn {
+            background: var(--bg-panel);
+            border: 3px solid var(--border-dark);
+            box-shadow: inset 2px 2px 0 var(--border-light), inset -2px -2px 0 rgba(0,0,0,0.5), 2px 2px 0 rgba(0,0,0,0.4);
+            width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .icon-btn:active { transform: scale(0.92); }
+        .icon-btn.muted { opacity: 0.6; }
+
+        /* ===== BOTTOM PANEL ===== */
         .bottom-panel {
             position: absolute;
             bottom: 0; left: 0; right: 0;
             background: var(--bg-panel);
             border-top: 4px solid var(--border-dark);
-            padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+            padding: 6px 8px max(8px, env(safe-area-inset-bottom));
             z-index: 200;
             box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 6px;
         }
 
-        .shop-title { color: #a38c6b; font-size: 20px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--border-dark);
+            padding-bottom: 4px;
+        }
+        .tab {
+            flex: 1;
+            background: var(--bg-panel-dark);
+            border: 2px solid var(--border-dark);
+            padding: 4px 6px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: inset 0 0 0 2px #5a3f22;
+            transition: all 0.15s;
+            border-radius: 3px 3px 0 0;
+        }
+        .tab.active {
+            color: var(--text-gold);
+            background: #4a3218;
+            border-bottom-color: #4a3218;
+            text-shadow: 1px 1px 0 #000;
+        }
 
+        .tab-content {
+            display: none;
+            min-height: 92px;
+            max-height: 160px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #5a3f22 #1a0f05;
+        }
+        .tab-content.active { display: block; }
+        .tab-content::-webkit-scrollbar { width: 6px; }
+        .tab-content::-webkit-scrollbar-thumb { background: #5a3f22; border-radius: 3px; }
+
+        /* Shop */
         .shop-scroll {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             overflow-x: auto;
-            padding-bottom: 5px;
+            padding-bottom: 4px;
             scrollbar-width: none;
         }
         .shop-scroll::-webkit-scrollbar { display: none; }
 
         .shop-item {
-            background: #2b1a0c;
-            border: 3px solid #1a0f05;
-            padding: 8px;
-            min-width: 80px;
+            background: var(--bg-panel-dark);
+            border: 3px solid var(--border-dark);
+            padding: 6px;
+            min-width: 72px;
             text-align: center;
             cursor: pointer;
             box-shadow: inset 0 0 0 2px #5a3f22, 2px 2px 0 rgba(0,0,0,0.5);
             transition: transform 0.1s;
+            border-radius: 4px;
         }
         .shop-item:active { transform: scale(0.95); }
-        .shop-item.disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
-        .shop-item .icon { font-size: 28px; }
-        .shop-item .price { color: var(--text-gold); font-size: 20px; margin-top: 4px; }
+        .shop-item.disabled { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }
+        .shop-item.locked { opacity: 0.3; cursor: not-allowed; }
+        .shop-item .icon { font-size: 26px; }
+        .shop-item .price { color: var(--text-gold); font-size: 18px; margin-top: 2px; }
+        .shop-item .lock-label { color: var(--danger); font-size: 14px; }
 
+        /* Inventory */
         .inventory-container {
             display: flex;
-            gap: 10px;
-            min-height: 50px;
+            gap: 8px;
             overflow-x: auto;
             scrollbar-width: none;
+            min-height: 80px;
             align-items: center;
+            padding: 4px 2px;
         }
         .inv-item {
-            background: #2b1a0c;
-            border: 3px solid #1a0f05;
-            padding: 4px 12px;
+            background: var(--bg-panel-dark);
+            border: 3px solid var(--border-dark);
+            padding: 4px 10px;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             cursor: pointer;
-            box-shadow: inset 0 0 0 2px #5a3f22;
+            box-shadow: inset 0 0 0 2px #5a3f22, 2px 2px 0 rgba(0,0,0,0.3);
             transition: transform 0.1s;
+            border-radius: 4px;
+            white-space: nowrap;
         }
         .inv-item:active { transform: scale(0.95); }
-        .inv-item .count { color: var(--text-gold); font-size: 24px; }
+        .inv-item .count { color: var(--text-gold); font-size: 22px; }
+        .inv-item .sell-hint { color: var(--text-dim); font-size: 14px; }
 
-        /* --- МОДАЛЬНОЕ ОКНО --- */
+        /* Achievements */
+        .ach-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 2px;
+        }
+        .ach-item {
+            background: var(--bg-panel-dark);
+            border: 2px solid var(--border-dark);
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 4px;
+            font-size: 18px;
+        }
+        .ach-item.done {
+            border-color: var(--xp);
+            background: linear-gradient(90deg, #1a3a1a, var(--bg-panel-dark));
+        }
+        .ach-item .ach-icon { font-size: 22px; }
+        .ach-item .ach-name { flex: 1; margin-left: 8px; color: var(--text-white); }
+        .ach-item .ach-reward { color: var(--text-gold); font-size: 18px; }
+        .ach-item.done .ach-reward { color: var(--xp); }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+        }
+        .stat-box {
+            background: var(--bg-panel-dark);
+            border: 2px solid var(--border-dark);
+            padding: 6px 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 17px;
+        }
+        .stat-box .val { color: var(--text-gold); }
+
+        /* ===== MODAL ===== */
         .modal-overlay {
             position: fixed; inset: 0;
             background: rgba(0,0,0,0.8);
@@ -298,157 +508,275 @@
             background: var(--bg-panel);
             border: 4px solid var(--border-dark);
             box-shadow: inset 2px 2px 0 var(--border-light), inset -2px -2px 0 rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.8);
-            padding: 20px;
-            width: 90%; max-width: 320px;
+            padding: 16px;
+            width: 90%; max-width: 340px;
             transform: scale(0.9);
             transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 80vh;
+            overflow-y: auto;
         }
         .modal-overlay.show .modal-box { transform: scale(1); }
 
-        .modal-title { text-align: center; color: var(--text-gold); margin-bottom: 15px; text-shadow: 2px 2px 0 #000; }
+        .modal-title { text-align: center; color: var(--text-gold); margin-bottom: 12px; text-shadow: 2px 2px 0 #000; font-size: 26px; }
         
-        .modal-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .modal-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
         .modal-btn {
-            background: #2b1a0c; border: 2px solid #1a0f05;
-            padding: 12px 16px; cursor: pointer; color: white;
-            display: flex; justify-content: space-between;
+            background: var(--bg-panel-dark); border: 2px solid var(--border-dark);
+            padding: 10px 14px; cursor: pointer; color: white;
+            display: flex; justify-content: space-between; align-items: center;
             box-shadow: inset 0 0 0 2px #5a3f22;
-            font-family: inherit; font-size: 24px;
+            font-family: inherit; font-size: 22px;
+            border-radius: 4px;
         }
-        .modal-btn.disabled { opacity: 0.5; }
+        .modal-btn:active { transform: scale(0.98); }
+        .modal-btn.disabled { opacity: 0.4; }
+        .modal-btn.locked { opacity: 0.4; }
         
         .close-btn {
             width: 100%; background: #8a4040; color: white;
             border: 3px solid #5c2b2b; padding: 10px;
-            font-family: inherit; font-size: 24px; cursor: pointer;
+            font-family: inherit; font-size: 22px; cursor: pointer;
             box-shadow: inset 2px 2px 0 rgba(255,255,255,0.2), inset -2px -2px 0 rgba(0,0,0,0.5);
+            border-radius: 4px;
         }
         .close-btn:active { box-shadow: inset 2px 2px 0 rgba(0,0,0,0.5); }
 
-        /* --- ЧАСТИЦЫ И ЭФФЕКТЫ --- */
+        /* ===== EFFECTS ===== */
         .particle {
             position: absolute;
-            font-size: 24px;
+            font-size: 22px;
             pointer-events: none;
             z-index: 999;
             font-weight: bold;
             text-shadow: 2px 2px 0 #000;
-            animation: floatUp 1s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: floatUp 1.2s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
         }
         @keyframes floatUp {
             0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-80px) scale(1.5); opacity: 0; }
+            100% { transform: translateY(-90px) scale(1.4); opacity: 0; }
+        }
+
+        .levelup-banner {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #ffcc00, #ff9900);
+            color: #1a0f05;
+            padding: 20px 40px;
+            font-size: 32px;
+            border: 4px solid #1a0f05;
+            box-shadow: 0 0 40px rgba(255,204,0,0.8), inset 0 0 20px rgba(255,255,255,0.5);
+            z-index: 500;
+            text-align: center;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+        .levelup-banner.show { animation: levelPop 2s ease-out forwards; }
+        @keyframes levelPop {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); }
+            50% { transform: translate(-50%, -50%) scale(1.1) rotate(2deg); }
+            70% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+            100% { transform: translate(-50%, -80%) scale(1); opacity: 0; }
         }
 
         .toast {
-            position: fixed; top: 80px; left: 50%;
+            position: fixed; top: 90px; left: 50%;
             transform: translateX(-50%) translateY(-20px);
             background: #1a0f05; border: 3px solid var(--text-gold);
-            padding: 10px 20px; color: white; font-size: 22px;
+            padding: 8px 18px; color: white; font-size: 20px;
             opacity: 0; transition: all 0.3s; z-index: 400;
             pointer-events: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border-radius: 6px;
+            max-width: 90%;
+            text-align: center;
         }
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-        .toast.error { border-color: #ff6b6b; color: #ff6b6b; }
+        .toast.error { border-color: var(--danger); color: var(--danger); }
+        .toast.success { border-color: var(--xp); color: var(--xp); }
+
+        /* Weather overlay */
+        .weather-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+        }
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            height: 14px;
+            background: linear-gradient(to bottom, transparent, rgba(150,200,255,0.8));
+            animation: rainFall 0.6s linear infinite;
+        }
+        @keyframes rainFall {
+            0% { transform: translateY(-20px); }
+            100% { transform: translateY(100vh); }
+        }
+        .cloud {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.6;
+            animation: cloudMove 30s linear infinite;
+            z-index: 3;
+        }
+        @keyframes cloudMove {
+            from { transform: translateX(-100px); }
+            to { transform: translateX(calc(100vw + 100px)); }
+        }
     </style>
 </head>
 <body>
 
 <div id="app">
+    <div id="sky">
+        <div id="celestial">☀️</div>
+    </div>
+
     <div class="ui-top">
-        <div class="wood-box">💰 <span id="ui-coins">50</span></div>
-        <div class="wood-box" style="font-size: 20px;">🌾 Pixel Path</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="wood-box">💰 <span id="ui-coins">50</span></div>
+            <div class="wood-box level-box">
+                <div class="level-row">
+                    <span>Lv <span id="ui-level">1</span></span>
+                    <span style="font-size:16px;color:var(--text-dim)" id="ui-xp-text">0/20</span>
+                </div>
+                <div class="xp-bar"><div class="xp-fill" id="ui-xp"></div></div>
+            </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+            <div class="icon-btn" id="btn-sound" title="Sound">🔊</div>
+        </div>
     </div>
 
     <div id="map">
-        <!-- Пути -->
         <div class="path path-v"></div>
         <div class="path path-h1"></div>
         <div class="path path-h2"></div>
 
-        <!-- Декор -->
-        <div class="sprite" style="top: 3%; left: 40%; font-size: 56px;">🏠</div>
-        <div class="sprite" style="top: 8%; left: 20%; animation-delay: 0.5s;">🏡</div>
-        <div class="sprite" style="top: 8%; right: 20%; animation-delay: 1s;">🏚️</div>
-        
-        <div class="pen" style="top: 28%; left: 10%; width: 70px; height: 50px;">🐔🐔</div>
-        <div class="pen" style="top: 28%; right: 10%; width: 70px; height: 50px;">🐄🐄</div>
-        
-        <div class="water" style="bottom: 25%; right: 10%; width: 80px; height: 60px;"></div>
-        <div class="sprite" style="bottom: 27%; right: 14%; font-size: 30px; z-index: 6;">🦆</div>
+        <div class="sprite bob" style="top: 3%; left: 42%; font-size: 48px; z-index: 8;">🏠</div>
+        <div class="sprite bob" style="top: 6%; left: 15%; font-size: 36px; animation-delay: 0.5s;">🏡</div>
+        <div class="sprite bob" style="top: 6%; right: 15%; font-size: 36px; animation-delay: 1s;">🏚️</div>
 
-        <div class="sprite" style="top: 15%; left: 2%;">🌲</div>
-        <div class="sprite" style="top: 15%; right: 2%;">🌲</div>
-        <div class="sprite" style="bottom: 10%; left: 5%;">🪨</div>
+        <div class="sprite fly" style="top: 2%; left: 0; font-size: 20px; z-index: 4;">🐦</div>
+        <div class="sprite fly" style="top: 8%; left: 0; font-size: 16px; animation-delay: 3s;">🐦</div>
 
-        <div class="sprite" style="top: 50%; left: 45%; z-index: 50; font-size: 48px;">🧑‍🌾</div>
+        <!-- Chicken pen -->
+        <div class="pen" id="pen-chickens" style="top: 28%; left: 8%; width: 78px; height: 56px;">
+            <span class="animal">🐔</span><span class="animal">🐔</span>
+        </div>
 
-        <!-- Грядки -->
-        <div class="plot-container" style="top: 38%; left: 8%;"><div class="plot"></div></div>
-        <div class="plot-container" style="top: 38%; left: 22%;"><div class="plot"></div></div>
-        <div class="plot-container" style="top: 55%; left: 8%;"><div class="plot"></div></div>
-        <div class="plot-container" style="top: 55%; left: 22%;"><div class="plot"></div></div>
-        
-        <div class="plot-container" style="top: 38%; right: 8%;"><div class="plot"></div></div>
-        <div class="plot-container" style="top: 38%; right: 22%;"><div class="plot"></div></div>
-        <div class="plot-container" style="top: 55%; right: 8%;"><div class="plot"></div></div>
-        <div class="plot-container" style="top: 55%; right: 22%;"><div class="plot"></div></div>
+        <!-- Cow pen -->
+        <div class="pen" id="pen-cows" style="top: 28%; right: 8%; width: 78px; height: 56px;">
+            <span class="animal">🐄</span><span class="animal">🐄</span>
+        </div>
 
-        <div class="plot-container" style="bottom: 25%; left: 20%;"><div class="plot"></div></div>
-        <div class="plot-container" style="bottom: 25%; left: 34%;"><div class="plot"></div></div>
-        <div class="plot-container" style="bottom: 25%; right: 20%;"><div class="plot"></div></div>
-        <div class="plot-container" style="bottom: 25%; right: 34%;"><div class="plot"></div></div>
+        <!-- Pond -->
+        <div class="water" id="pond" style="bottom: 26%; right: 8%; width: 90px; height: 70px;">
+            <span style="font-size:28px;">🦆</span>
+        </div>
+
+        <div class="sprite sway" style="top: 14%; left: 2%;">🌲</div>
+        <div class="sprite sway" style="top: 14%; right: 2%;">🌲</div>
+        <div class="sprite" style="top: 22%; left: 4%; font-size: 24px;">🌿</div>
+        <div class="sprite" style="top: 22%; right: 4%; font-size: 24px;">🌿</div>
+        <div class="sprite bob" style="bottom: 12%; left: 4%; animation-delay: 1s;">🪨</div>
+        <div class="sprite bob" style="bottom: 8%; right: 3%; animation-delay: 0.3s; font-size: 28px;">🌻</div>
+
+        <!-- Farmer -->
+        <div class="sprite bob" style="top: 47%; left: 45%; z-index: 50; font-size: 44px;" id="farmer">🧑‍🌾</div>
+
+        <!-- Plots will be injected -->
+        <div id="plots-container"></div>
+
+        <div class="weather-overlay" id="weather-overlay"></div>
     </div>
 
     <div class="bottom-panel">
-        <div>
-            <div class="shop-title">🛒 SEED SHOP</div>
+        <div class="tabs">
+            <div class="tab active" data-tab="shop">🛒 Shop</div>
+            <div class="tab" data-tab="inv">📦 Inv</div>
+            <div class="tab" data-tab="ach">🏆 Ach</div>
+            <div class="tab" data-tab="stats">📊 Info</div>
+        </div>
+        <div class="tab-content active" id="tab-shop">
             <div class="shop-scroll" id="ui-shop"></div>
         </div>
-        <div>
-            <div class="shop-title">📦 HARVEST (Tap to sell)</div>
+        <div class="tab-content" id="tab-inv">
             <div class="inventory-container" id="ui-inventory"></div>
+        </div>
+        <div class="tab-content" id="tab-ach">
+            <div class="ach-list" id="ui-achievements"></div>
+        </div>
+        <div class="tab-content" id="tab-stats">
+            <div class="stats-grid" id="ui-stats"></div>
         </div>
     </div>
 </div>
 
 <div class="modal-overlay" id="ui-modal">
     <div class="modal-box">
-        <div class="modal-title">Plant a Seed</div>
+        <div class="modal-title" id="ui-modal-title">Plant a Seed</div>
         <div class="modal-list" id="ui-modal-list"></div>
         <button class="close-btn" id="ui-modal-close">Cancel</button>
     </div>
 </div>
 
 <div class="toast" id="ui-toast"></div>
+<div class="levelup-banner" id="ui-levelup">⭐ LEVEL UP! ⭐</div>
 
 <script>
-/**
- * =====================================================================
- * PIXEL PATH - PROFESSIONAL EDITION
- * Architecture: OOP, Single File PWA, Web Audio API
- * =====================================================================
- */
 (function() {
     'use strict';
 
-    // 1. КОНФИГУРАЦИЯ
+    // ============ CONFIG ============
     const CONFIG = {
         CROPS: {
-            wheat:   { name: 'Wheat', emoji: '🌾', growTime: 10,  cost: 5,   sell: 15  },
-            carrot:  { name: 'Carrot', emoji: '🥕', growTime: 25,  cost: 15,  sell: 40  },
-            corn:    { name: 'Corn', emoji: '🌽', growTime: 45,  cost: 35,  sell: 90  },
-            tomato:  { name: 'Tomato', emoji: '🍅', growTime: 70,  cost: 70,  sell: 180 },
-            pumpkin: { name: 'Pumpkin', emoji: '🎃', growTime: 120, cost: 150, sell: 400 },
+            wheat:      { name: 'Wheat',  emoji: '🌾', growTime: 10,  cost: 5,   sell: 15,  xp: 2,  unlock: 1 },
+            carrot:     { name: 'Carrot', emoji: '🥕', growTime: 25,  cost: 15,  sell: 40,  xp: 5,  unlock: 1 },
+            corn:       { name: 'Corn',   emoji: '🌽', growTime: 45,  cost: 35,  sell: 90,  xp: 10, unlock: 2 },
+            strawberry: { name: 'Berry',  emoji: '🍓', growTime: 35,  cost: 25,  sell: 65,  xp: 8,  unlock: 3 },
+            tomato:     { name: 'Tomato', emoji: '🍅', growTime: 70,  cost: 70,  sell: 180, xp: 18, unlock: 4 },
+            grape:      { name: 'Grape',  emoji: '🍇', growTime: 90,  cost: 90,  sell: 240, xp: 25, unlock: 5 },
+            pumpkin:    { name: 'Pumpkin',emoji: '🎃', growTime: 120, cost: 150, sell: 400, xp: 40, unlock: 6 },
         },
-        SAVE_KEY: 'pixel_path_pro_save',
-        TICK_RATE: 100 // Плавное обновление прогресс-баров
+        LEVEL_XP: [0, 20, 60, 140, 280, 500, 850, 1300, 2000, 3000, 4500, 6500],
+        ACHIEVEMENTS: {
+            first_harvest:  { name: 'First Harvest',   icon: '🌾', desc: 'Harvest 1 crop',           reward: 20,  check: s => s.stats.totalHarvested >= 1 },
+            harvest_10:     { name: 'Green Thumb',      icon: '🌱', desc: 'Harvest 10 crops',         reward: 50,  check: s => s.stats.totalHarvested >= 10 },
+            harvest_100:    { name: 'Master Farmer',    icon: '🏅', desc: 'Harvest 100 crops',        reward: 300, check: s => s.stats.totalHarvested >= 100 },
+            earn_100:       { name: 'Small Business',   icon: '💵', desc: 'Earn 100 coins total',     reward: 30,  check: s => s.stats.totalEarned >= 100 },
+            earn_1000:      { name: 'Entrepreneur',     icon: '💰', desc: 'Earn 1000 coins total',    reward: 100, check: s => s.stats.totalEarned >= 1000 },
+            earn_10000:     { name: 'Tycoon',           icon: '🏦', desc: 'Earn 10000 coins total',   reward: 500, check: s => s.stats.totalEarned >= 10000 },
+            level_5:        { name: 'Experienced',      icon: '⭐', desc: 'Reach level 5',            reward: 80,  check: s => s.level >= 5 },
+            level_10:       { name: 'Legend',           icon: '🌟', desc: 'Reach level 10',           reward: 300, check: s => s.level >= 10 },
+            first_fish:     { name: 'Fisherman',        icon: '🎣', desc: 'Catch first fish',         reward: 25,  check: s => s.stats.fishCaught >= 1 },
+            fish_10:        { name: 'Angler',           icon: '🐟', desc: 'Catch 10 fish',            reward: 100, check: s => s.stats.fishCaught >= 10 },
+            first_egg:      { name: 'Egg Collector',    icon: '🥚', desc: 'Collect first egg',        reward: 20,  check: s => s.stats.eggsCollected >= 1 },
+            first_milk:     { name: 'Dairy Farmer',     icon: '🥛', desc: 'Collect first milk',       reward: 20,  check: s => s.stats.milkCollected >= 1 },
+        },
+        FISH: [
+            { emoji: '🐟', name: 'Fish',      value: 15,  chance: 0.5 },
+            { emoji: '🐠', name: 'Tropical',  value: 35,  chance: 0.25 },
+            { emoji: '🐡', name: 'Pufferfish',value: 80,  chance: 0.15 },
+            { emoji: '🦑', name: 'Squid',     value: 180, chance: 0.07 },
+            { emoji: '🦈', name: 'Shark',     value: 500, chance: 0.03 },
+        ],
+        ANIMALS: {
+            chickens: { emoji: '🐔', interval: 30000, product: '🥚', value: 25, max: 5 },
+            cows:     { emoji: '🐄', interval: 60000, product: '🥛', value: 70, max: 5 },
+        },
+        SAVE_KEY: 'pixel_path_enhanced_v1',
+        TICK_RATE: 100,
     };
 
-    // 2. МЕНЕДЖЕР ЗВУКОВ (8-Bit Chiptune)
+    // ============ AUDIO ============
     class AudioEngine {
         constructor() {
             this.ctx = null;
+            this.muted = false;
         }
         init() {
             if (!this.ctx) {
@@ -457,8 +785,8 @@
             }
             if (this.ctx.state === 'suspended') this.ctx.resume();
         }
-        play(freq, type = 'square', duration = 0.1, vol = 0.1) {
-            if (!this.ctx) return;
+        play(freq, type = 'square', duration = 0.1, vol = 0.08) {
+            if (this.muted || !this.ctx) return;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = type;
@@ -476,87 +804,209 @@
             setTimeout(() => this.play(800, 'square', 0.15), 80); 
             setTimeout(() => this.play(1000, 'square', 0.2), 160); 
         }
-        coin() { this.play(1200, 'sine', 0.1, 0.2); setTimeout(() => this.play(1600, 'sine', 0.15, 0.2), 60); }
-        error() { this.play(150, 'sawtooth', 0.2, 0.1); }
+        coin() { this.play(1200, 'sine', 0.1, 0.15); setTimeout(() => this.play(1600, 'sine', 0.15, 0.15), 60); }
+        error() { this.play(150, 'sawtooth', 0.2, 0.08); }
+        fish() { this.play(400, 'triangle', 0.15); setTimeout(() => this.play(700, 'triangle', 0.15), 100); setTimeout(() => this.play(900, 'triangle', 0.2), 220); }
+        levelup() {
+            [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.play(f, 'square', 0.15, 0.12), i * 120));
+        }
+        achievement() {
+            [784, 988, 1175].forEach((f, i) => setTimeout(() => this.play(f, 'triangle', 0.2, 0.1), i * 100));
+        }
+        splash() { this.play(200, 'sine', 0.2, 0.1); }
     }
 
-    // 3. ЯДРО ИГРЫ
+    // ============ HELPERS ============
+    const fmt = (n) => {
+        if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+        if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+        return Math.floor(n).toString();
+    };
+    const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    // ============ GAME ============
     class Game {
         constructor() {
             this.audio = new AudioEngine();
+            
+            // Build plot DOM first
+            this.buildPlots();
+            
             this.state = this.loadState() || this.getInitialState();
             
-            // Кэш DOM элементов
             this.dom = {
                 coins: document.getElementById('ui-coins'),
+                level: document.getElementById('ui-level'),
+                xp: document.getElementById('ui-xp'),
+                xpText: document.getElementById('ui-xp-text'),
                 shop: document.getElementById('ui-shop'),
                 inv: document.getElementById('ui-inventory'),
+                ach: document.getElementById('ui-achievements'),
+                stats: document.getElementById('ui-stats'),
                 modal: document.getElementById('ui-modal'),
                 modalList: document.getElementById('ui-modal-list'),
+                modalTitle: document.getElementById('ui-modal-title'),
                 modalClose: document.getElementById('ui-modal-close'),
                 toast: document.getElementById('ui-toast'),
+                levelup: document.getElementById('ui-levelup'),
                 plots: Array.from(document.querySelectorAll('.plot')),
-                map: document.getElementById('map')
+                map: document.getElementById('map'),
+                sky: document.getElementById('sky'),
+                celestial: document.getElementById('celestial'),
+                weatherOverlay: document.getElementById('weather-overlay'),
+                penChickens: document.getElementById('pen-chickens'),
+                penCows: document.getElementById('pen-cows'),
+                pond: document.getElementById('pond'),
+                farmer: document.getElementById('farmer'),
+                btnSound: document.getElementById('btn-sound'),
             };
 
+            this.currentTab = 'shop';
             this.activePlotIndex = null;
-            this.initPWA(); // Внедряем манифест
+            this.fishing = false;
+            this._toastTimer = null;
+            this._dirty = { shop: true, inv: true, ach: true, stats: true };
+            this._lastXP = this.state.xp;
+            this._lastLevel = this.state.level;
+
+            this.audio.muted = this.state.muted || false;
+            this.updateSoundBtn();
+
+            this.initPWA();
             this.bindEvents();
+            this.checkDaily();
+            this.updateSky();
+            this.renderAll();
             this.startLoop();
+
+            // Initial celestial position
+            setTimeout(() => this.updateCelestial(), 100);
+        }
+
+        buildPlots() {
+            const container = document.getElementById('plots-container');
+            const positions = [
+                { top: '36%', left: '6%' }, { top: '36%', left: '20%' },
+                { top: '52%', left: '6%' }, { top: '52%', left: '20%' },
+                { top: '36%', right: '6%' }, { top: '36%', right: '20%' },
+                { top: '52%', right: '6%' }, { top: '52%', right: '20%' },
+                { bottom: '24%', left: '18%' }, { bottom: '24%', left: '32%' },
+                { bottom: '24%', right: '18%' }, { bottom: '24%', right: '32%' },
+            ];
+            positions.forEach(pos => {
+                const div = document.createElement('div');
+                div.className = 'plot-container';
+                Object.assign(div.style, pos);
+                div.innerHTML = '<div class="plot"></div>';
+                container.appendChild(div);
+            });
         }
 
         getInitialState() {
             return {
                 coins: 50,
-                plots: this.dom.plots.map(() => ({ crop: null, plantedAt: 0 })),
-                inventory: {}
+                xp: 0,
+                level: 1,
+                plots: Array(12).fill(null).map(() => ({ crop: null, plantedAt: 0 })),
+                inventory: {},
+                achievements: {},
+                stats: { totalHarvested: 0, totalEarned: 0, totalPlanted: 0, fishCaught: 0, eggsCollected: 0, milkCollected: 0 },
+                animals: {
+                    chickens: { count: 2, lastCollect: Date.now() },
+                    cows: { count: 2, lastCollect: Date.now() },
+                },
+                lastDaily: null,
+                muted: false,
+                playTime: 0,
             };
         }
 
         bindEvents() {
-            // Разблокировка аудио при первом клике
             const unlockAudio = () => { this.audio.init(); document.removeEventListener('click', unlockAudio); };
             document.addEventListener('click', unlockAudio);
 
-            // Клики по грядкам
             this.dom.plots.forEach((el, i) => {
                 el.addEventListener('click', (e) => { e.stopPropagation(); this.handlePlotClick(i); });
             });
 
-            // Модалка
             this.dom.modalClose.addEventListener('click', () => this.closeModal());
             this.dom.modal.addEventListener('click', (e) => {
                 if (e.target === this.dom.modal) this.closeModal();
             });
 
-            // Сохранение
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => this.switchTab(tab.dataset.tab));
+            });
+
+            this.dom.btnSound.addEventListener('click', () => {
+                this.state.muted = !this.state.muted;
+                this.audio.muted = this.state.muted;
+                this.updateSoundBtn();
+                this.saveState();
+            });
+
+            this.dom.penChickens.addEventListener('click', () => this.collectAnimal('chickens'));
+            this.dom.penCows.addEventListener('click', () => this.collectAnimal('cows'));
+            this.dom.pond.addEventListener('click', () => this.castLine());
+
             window.addEventListener('beforeunload', () => this.saveState());
         }
 
-        // --- ЛОГИКА ---
+        updateSoundBtn() {
+            this.dom.btnSound.textContent = this.audio.muted ? '🔇' : '🔊';
+            this.dom.btnSound.classList.toggle('muted', this.audio.muted);
+        }
+
+        switchTab(tab) {
+            this.currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
+            if (tab === 'stats') this._dirty.stats = true;
+            if (tab === 'ach') this._dirty.ach = true;
+            this.renderAll();
+        }
+
+        // ============ GAME LOGIC ============
         handlePlotClick(index) {
             const plot = this.state.plots[index];
             if (!plot.crop) {
-                this.openModal(index);
+                this.openPlantModal(index);
             } else if (this.isReady(plot)) {
                 this.harvest(index);
             } else {
-                const left = Math.ceil(CONFIG.CROPS[plot.crop].growTime - (Date.now() - plot.plantedAt) / 1000);
-                this.showToast(`⏳ ${left}s left`, false);
+                const left = Math.ceil(CONFIG.CROPS[plot.crop].growTime - this.getElapsed(plot));
+                this.showToast(`⏳ ${left}s left`);
             }
         }
 
-        openModal(index) {
+        getElapsed(plot) {
+            const mult = this.getGrowthMultiplier();
+            return (Date.now() - plot.plantedAt) / 1000 * mult;
+        }
+
+        getGrowthMultiplier() {
+            return this.state.weather === 'rainy' ? 1.5 : this.state.weather === 'sunny' ? 1.15 : 1.0;
+        }
+
+        openPlantModal(index) {
             this.activePlotIndex = index;
             this.dom.modalList.innerHTML = '';
+            this.dom.modalTitle.textContent = '🌱 Plant a Seed';
             
             Object.entries(CONFIG.CROPS).forEach(([key, crop]) => {
+                const locked = crop.unlock > this.state.level;
                 const canAfford = this.state.coins >= crop.cost;
                 const btn = document.createElement('div');
-                btn.className = `modal-btn ${canAfford ? '' : 'disabled'}`;
-                btn.innerHTML = `<span>${crop.emoji} ${crop.name}</span> <span style="color:var(--text-gold)">💰 ${crop.cost}</span>`;
+                btn.className = `modal-btn ${locked ? 'locked' : (canAfford ? '' : 'disabled')}`;
                 
-                if (canAfford) {
+                if (locked) {
+                    btn.innerHTML = `<span>🔒 ${crop.name}</span> <span style="color:var(--danger)">Lv ${crop.unlock}</span>`;
+                } else {
+                    btn.innerHTML = `<span>${crop.emoji} ${crop.name}</span> <span style="color:var(--text-gold)">💰 ${crop.cost}</span>`;
+                }
+                
+                if (!locked && canAfford) {
                     btn.addEventListener('click', () => {
                         this.plant(index, key);
                         this.closeModal();
@@ -575,33 +1025,48 @@
 
         plant(index, cropKey) {
             const crop = CONFIG.CROPS[cropKey];
-            if (this.state.coins < crop.cost) return this.showToast('Not enough coins!', true);
+            if (this.state.coins < crop.cost) return this.showToast('Not enough coins!', 'error');
             
             this.state.coins -= crop.cost;
             this.state.plots[index] = { crop: cropKey, plantedAt: Date.now() };
+            this.state.stats.totalPlanted++;
             
             this.audio.plant();
             this.saveState();
-            this.updateUI();
+            this.markDirty('shop', 'inv');
+            this.renderAll();
         }
 
         buySeed(cropKey) {
             const emptyIndex = this.state.plots.findIndex(p => !p.crop);
-            if (emptyIndex === -1) return this.showToast('No empty plots!', true);
+            if (emptyIndex === -1) return this.showToast('No empty plots!', 'error');
+            const crop = CONFIG.CROPS[cropKey];
+            if (crop.unlock > this.state.level) return this.showToast(`Requires level ${crop.unlock}`, 'error');
             this.plant(emptyIndex, cropKey);
         }
 
         harvest(index) {
             const plot = this.state.plots[index];
             const cropKey = plot.crop;
+            const crop = CONFIG.CROPS[cropKey];
             
-            this.state.inventory[cropKey] = (this.state.inventory[cropKey] || 0) + 1;
+            // Golden crop: 8% chance for double
+            const golden = Math.random() < 0.08;
+            const amount = golden ? 2 : 1;
+            
+            this.state.inventory[cropKey] = (this.state.inventory[cropKey] || 0) + amount;
             this.state.plots[index] = { crop: null, plantedAt: 0 };
+            this.state.stats.totalHarvested += amount;
             
+            this.addXP(crop.xp * amount);
             this.audio.harvest();
-            this.spawnParticles(`+1 ${CONFIG.CROPS[cropKey].emoji}`, this.dom.plots[index]);
+            this.spawnParticles(golden ? `✨+${amount} ${crop.emoji}` : `+1 ${crop.emoji}`, this.dom.plots[index]);
+            if (golden) this.showToast('✨ Golden harvest!', 'success');
+            
+            this.markDirty('inv', 'ach');
             this.saveState();
-            this.updateUI();
+            this.renderAll();
+            this.checkAchievements();
         }
 
         sell(cropKey) {
@@ -610,78 +1075,392 @@
             
             const earned = count * CONFIG.CROPS[cropKey].sell;
             this.state.coins += earned;
+            this.state.stats.totalEarned += earned;
             delete this.state.inventory[cropKey];
             
             this.audio.coin();
             this.spawnParticles(`+💰${earned}`, this.dom.inv);
+            this.markDirty('shop', 'inv', 'ach');
             this.saveState();
-            this.updateUI();
+            this.renderAll();
+            this.checkAchievements();
         }
 
-        // --- РЕНДЕР И ЭФФЕКТЫ ---
-        updateUI() {
-            this.dom.coins.textContent = Math.floor(this.state.coins);
+        collectAnimal(type) {
+            const cfg = CONFIG.ANIMALS[type];
+            const animal = this.state.animals[type];
+            const elapsed = (Date.now() - animal.lastCollect) / 1000;
+            const interval = cfg.interval / 1000;
+            
+            if (elapsed < interval) {
+                const left = Math.ceil(interval - elapsed);
+                this.showToast(`⏳ ${left}s until ready`);
+                return;
+            }
+            
+            // Collect based on time passed (up to max)
+            const cycles = Math.min(cfg.max, Math.floor(elapsed / interval));
+            const total = cycles * animal.count;
+            
+            // Randomly choose: sell directly or add to inventory
+            const sellValue = total * cfg.value;
+            this.state.coins += sellValue;
+            this.state.stats.totalEarned += sellValue;
+            this.state.stats.eggsCollected += (type === 'chickens' ? total : 0);
+            this.state.stats.milkCollected += (type === 'cows' ? total : 0);
+            
+            animal.lastCollect = Date.now();
+            
+            this.audio.coin();
+            this.spawnParticles(`+${cfg.product}×${total} +💰${sellValue}`, document.getElementById('pen-' + type));
+            this.markDirty('ach');
+            this.saveState();
+            this.renderAll();
+            this.checkAchievements();
+        }
 
-            // Грядки
-            this.dom.plots.forEach((el, i) => {
-                const plot = this.state.plots[i];
-                el.className = 'plot';
-                el.innerHTML = '';
+        castLine() {
+            if (this.fishing) return;
+            this.fishing = true;
+            
+            // Ripple
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            this.dom.pond.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 1000);
+            
+            this.audio.splash();
+            this.dom.pond.style.filter = 'brightness(1.3)';
+            
+            const waitTime = 1000 + Math.random() * 2000;
+            setTimeout(() => {
+                this.fishing = false;
+                this.dom.pond.style.filter = '';
                 
-                if (!plot.crop) {
-                    el.classList.add('empty');
-                } else {
-                    const ready = this.isReady(plot);
-                    if (ready) el.classList.add('ready');
-                    
-                    const icon = document.createElement('div');
-                    icon.className = 'crop-icon';
-                    icon.textContent = CONFIG.CROPS[plot.crop].emoji;
-                    if (!ready) icon.style.opacity = '0.7';
-                    el.appendChild(icon);
+                // 20% chance of nothing
+                if (Math.random() < 0.2) {
+                    this.showToast('🎣 Nothing... try again!');
+                    return;
+                }
+                
+                // Pick fish by chance
+                const roll = Math.random();
+                let acc = 0;
+                let caught = null;
+                for (const fish of CONFIG.FISH) {
+                    acc += fish.chance;
+                    if (roll <= acc) { caught = fish; break; }
+                }
+                if (!caught) caught = CONFIG.FISH[0];
+                
+                this.state.coins += caught.value;
+                this.state.stats.totalEarned += caught.value;
+                this.state.stats.fishCaught++;
+                
+                this.audio.fish();
+                this.spawnParticles(`${caught.emoji} +💰${caught.value}`, this.dom.pond);
+                this.showToast(`${caught.emoji} Caught a ${caught.name}! +${caught.value}💰`, 'success');
+                this.markDirty('shop', 'ach');
+                this.saveState();
+                this.renderAll();
+                this.checkAchievements();
+            }, waitTime);
+        }
 
-                    if (!ready) {
-                        const pb = document.createElement('div');
-                        pb.className = 'progress-bar';
-                        const fill = document.createElement('div');
-                        fill.className = 'progress-fill';
-                        fill.style.width = `${this.getProgress(plot)}%`;
-                        pb.appendChild(fill);
-                        el.appendChild(pb);
+        addXP(amount) {
+            this.state.xp += amount;
+            let leveledUp = false;
+            while (this.state.level < CONFIG.LEVEL_XP.length && 
+                   this.state.xp >= CONFIG.LEVEL_XP[this.state.level]) {
+                this.state.level++;
+                leveledUp = true;
+            }
+            if (leveledUp) {
+                this.showLevelUp();
+                this.audio.levelup();
+                this.markDirty('shop');
+            }
+        }
+
+        showLevelUp() {
+            this.dom.levelup.classList.remove('show');
+            void this.dom.levelup.offsetWidth;
+            this.dom.levelup.classList.add('show');
+            setTimeout(() => this.dom.levelup.classList.remove('show'), 2000);
+        }
+
+        checkAchievements() {
+            let unlocked = false;
+            for (const [key, ach] of Object.entries(CONFIG.ACHIEVEMENTS)) {
+                if (!this.state.achievements[key] && ach.check(this.state)) {
+                    this.state.achievements[key] = true;
+                    this.state.coins += ach.reward;
+                    this.state.stats.totalEarned += ach.reward;
+                    this.showToast(`🏆 ${ach.name}! +${ach.reward}💰`, 'success');
+                    this.audio.achievement();
+                    unlocked = true;
+                }
+            }
+            if (unlocked) {
+                this.markDirty('shop', 'ach');
+                this.saveState();
+                this.renderAll();
+            }
+        }
+
+        checkDaily() {
+            const today = new Date().toDateString();
+            if (this.state.lastDaily !== today) {
+                // First time today
+                if (this.state.lastDaily) {
+                    const bonus = 25 + this.state.level * 10;
+                    this.state.coins += bonus;
+                    this.state.stats.totalEarned += bonus;
+                    this.showToast(`📅 Daily bonus! +${bonus}💰`, 'success');
+                    this.saveState();
+                }
+                this.state.lastDaily = today;
+                this.saveState();
+            }
+        }
+
+        // ============ WEATHER & SKY ============
+        updateWeather() {
+            // Called from loop
+            if (!this.state.weather) this.state.weather = 'sunny';
+            if (!this.state.weatherChangedAt) this.state.weatherChangedAt = Date.now();
+            
+            // Change weather every 90s
+            if (Date.now() - this.state.weatherChangedAt > 90000) {
+                const weathers = ['sunny', 'sunny', 'sunny', 'cloudy', 'rainy'];
+                const newWeather = rand(weathers);
+                if (newWeather !== this.state.weather) {
+                    this.state.weather = newWeather;
+                    this.showToast(`🌤️ Weather: ${newWeather}`);
+                }
+                this.state.weatherChangedAt = Date.now();
+            }
+            this.renderWeather();
+        }
+
+        renderWeather() {
+            const overlay = this.dom.weatherOverlay;
+            if (this.state.weather === 'rainy') {
+                if (overlay.children.length === 0) {
+                    for (let i = 0; i < 40; i++) {
+                        const drop = document.createElement('div');
+                        drop.className = 'raindrop';
+                        drop.style.left = Math.random() * 100 + '%';
+                        drop.style.animationDelay = Math.random() * 0.6 + 's';
+                        drop.style.animationDuration = (0.5 + Math.random() * 0.4) + 's';
+                        overlay.appendChild(drop);
                     }
                 }
-            });
+            } else {
+                overlay.innerHTML = '';
+            }
+        }
 
-            // Магазин
+        updateSky() {
+            const hour = (new Date().getHours() + new Date().getMinutes() / 60);
+            let period = 'day';
+            let celestial = '☀️';
+            if (hour >= 5 && hour < 8) { period = 'dawn'; celestial = '🌅'; }
+            else if (hour >= 8 && hour < 17) { period = 'day'; celestial = '☀️'; }
+            else if (hour >= 17 && hour < 20) { period = 'dusk'; celestial = '🌇'; }
+            else { period = 'night'; celestial = '🌙'; }
+            
+            this.dom.sky.className = period;
+            this.dom.celestial.textContent = celestial;
+            
+            this.dom.map.classList.toggle('night-tint', period === 'night');
+            this.dom.map.classList.toggle('dusk-tint', period === 'dusk' || period === 'dawn');
+            
+            // Position celestial based on hour
+            const dayProgress = ((hour + 24 - 6) % 24) / 24;
+            const leftPct = clamp(dayProgress * 100, 5, 95);
+            const topPct = 20 + Math.sin(dayProgress * Math.PI) * 20;
+            this.dom.celestial.style.left = leftPct + '%';
+            this.dom.celestial.style.top = topPct + '%';
+            
+            // Stars at night
+            if (period === 'night' && !this._starsAdded) {
+                this._starsAdded = true;
+                for (let i = 0; i < 30; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 3 + 's';
+                    this.dom.sky.appendChild(star);
+                }
+            }
+        }
+
+        // ============ RENDER ============
+        renderAll() {
+            this.renderTop();
+            this.renderPlots();
+            this.renderPenStatus();
+            if (this._dirty.shop) { this.renderShop(); this._dirty.shop = false; }
+            if (this._dirty.inv) { this.renderInventory(); this._dirty.inv = false; }
+            if (this._dirty.ach) { this.renderAchievements(); this._dirty.ach = false; }
+            if (this._dirty.stats) { this.renderStats(); this._dirty.stats = false; }
+        }
+
+        markDirty(...keys) {
+            keys.forEach(k => this._dirty[k] = true);
+        }
+
+        renderTop() {
+            this.dom.coins.textContent = fmt(this.state.coins);
+            this.dom.level.textContent = this.state.level;
+            
+            const currentXP = this.state.xp - (CONFIG.LEVEL_XP[this.state.level - 1] || 0);
+            const nextXP = (CONFIG.LEVEL_XP[this.state.level] || CONFIG.LEVEL_XP[CONFIG.LEVEL_XP.length - 1]) - (CONFIG.LEVEL_XP[this.state.level - 1] || 0);
+            const pct = Math.min(100, (currentXP / nextXP) * 100);
+            
+            this.dom.xp.style.width = pct + '%';
+            this.dom.xpText.textContent = `${Math.floor(currentXP)}/${nextXP}`;
+        }
+
+        renderPlots() {
+            this.dom.plots.forEach((el, i) => {
+                const plot = this.state.plots[i];
+                const sig = plot.crop ? `${plot.crop}|${this.isReady(plot) ? 'r' : 'g'}` : 'empty';
+                
+                if (el._sig !== sig) {
+                    el._sig = sig;
+                    el.className = 'plot';
+                    el.innerHTML = '';
+                    
+                    if (!plot.crop) {
+                        el.classList.add('empty');
+                    } else {
+                        const ready = this.isReady(plot);
+                        if (ready) el.classList.add('ready');
+                        
+                        const icon = document.createElement('div');
+                        icon.className = 'crop-icon';
+                        icon.textContent = CONFIG.CROPS[plot.crop].emoji;
+                        if (!ready) icon.style.opacity = '0.7';
+                        el.appendChild(icon);
+
+                        if (!ready) {
+                            const pb = document.createElement('div');
+                            pb.className = 'progress-bar';
+                            const fill = document.createElement('div');
+                            fill.className = 'progress-fill';
+                            pb.appendChild(fill);
+                            el.appendChild(pb);
+                        }
+                    }
+                }
+                
+                // Update progress
+                if (plot.crop && !this.isReady(plot)) {
+                    const fill = el.querySelector('.progress-fill');
+                    if (fill) fill.style.width = this.getProgress(plot) + '%';
+                }
+            });
+        }
+
+        renderPenStatus() {
+            ['chickens', 'cows'].forEach(type => {
+                const cfg = CONFIG.ANIMALS[type];
+                const animal = this.state.animals[type];
+                const elapsed = (Date.now() - animal.lastCollect) / 1000;
+                const ready = elapsed >= cfg.interval / 1000;
+                const pen = document.getElementById('pen-' + type);
+                pen.classList.toggle('ready', ready);
+                
+                // Update bubble
+                let bubble = pen.querySelector('.bubble');
+                if (ready) {
+                    if (!bubble) {
+                        bubble = document.createElement('span');
+                        bubble.className = 'bubble';
+                        bubble.textContent = cfg.product;
+                        pen.appendChild(bubble);
+                    }
+                } else if (bubble) {
+                    bubble.remove();
+                }
+            });
+        }
+
+        renderShop() {
             this.dom.shop.innerHTML = '';
             Object.entries(CONFIG.CROPS).forEach(([key, crop]) => {
+                const locked = crop.unlock > this.state.level;
                 const canAfford = this.state.coins >= crop.cost;
                 const el = document.createElement('div');
-                el.className = `shop-item ${canAfford ? '' : 'disabled'}`;
-                el.innerHTML = `
-                    <div class="icon">${crop.emoji}</div>
-                    <div class="price">💰${crop.cost}</div>
-                `;
-                if (canAfford) el.addEventListener('click', () => this.buySeed(key));
+                el.className = `shop-item ${locked ? 'locked' : (canAfford ? '' : 'disabled')}`;
+                if (locked) {
+                    el.innerHTML = `
+                        <div class="icon">🔒</div>
+                        <div class="lock-label">Lv${crop.unlock}</div>
+                    `;
+                } else {
+                    el.innerHTML = `
+                        <div class="icon">${crop.emoji}</div>
+                        <div class="price">💰${crop.cost}</div>
+                    `;
+                    if (canAfford) el.addEventListener('click', () => this.buySeed(key));
+                }
                 this.dom.shop.appendChild(el);
             });
+        }
 
-            // Инвентарь
+        renderInventory() {
             this.dom.inv.innerHTML = '';
             const entries = Object.entries(this.state.inventory).filter(([, n]) => n > 0);
             
             if (entries.length === 0) {
-                this.dom.inv.innerHTML = '<div style="color: #6b4a28; font-size: 20px;">Empty...</div>';
+                this.dom.inv.innerHTML = '<div style="color: var(--text-dim); font-size: 18px; padding: 10px;">Empty... harvest something! 🌾</div>';
             } else {
                 entries.forEach(([key, count]) => {
                     const crop = CONFIG.CROPS[key];
                     const el = document.createElement('div');
                     el.className = 'inv-item';
-                    el.innerHTML = `${crop.emoji} <span class="count">${count}</span>`;
+                    el.innerHTML = `${crop.emoji} <span class="count">${count}</span> <span class="sell-hint">×${crop.sell}💰</span>`;
                     el.addEventListener('click', () => this.sell(key));
                     this.dom.inv.appendChild(el);
                 });
             }
+        }
+
+        renderAchievements() {
+            this.dom.ach.innerHTML = '';
+            Object.entries(CONFIG.ACHIEVEMENTS).forEach(([key, ach]) => {
+                const done = this.state.achievements[key];
+                const el = document.createElement('div');
+                el.className = `ach-item ${done ? 'done' : ''}`;
+                el.innerHTML = `
+                    <span class="ach-icon">${done ? '✅' : ach.icon}</span>
+                    <span class="ach-name">${ach.name}</span>
+                    <span class="ach-reward">${done ? '✓' : '+' + ach.reward + '💰'}</span>
+                `;
+                el.title = ach.desc;
+                this.dom.ach.appendChild(el);
+            });
+        }
+
+        renderStats() {
+            const s = this.state.stats;
+            const items = [
+                ['🌾 Harvested', s.totalHarvested],
+                ['💰 Earned', fmt(s.totalEarned)],
+                ['🌱 Planted', s.totalPlanted],
+                ['🐟 Fish', s.fishCaught],
+                ['🥚 Eggs', s.eggsCollected],
+                ['🥛 Milk', s.milkCollected],
+                ['🏆 Achievements', `${Object.keys(this.state.achievements).length}/${Object.keys(CONFIG.ACHIEVEMENTS).length}`],
+                ['⭐ Level', this.state.level],
+            ];
+            this.dom.stats.innerHTML = items.map(([label, val]) => 
+                `<div class="stat-box"><span>${label}</span><span class="val">${val}</span></div>`
+            ).join('');
         }
 
         spawnParticles(text, element) {
@@ -689,98 +1468,110 @@
             const p = document.createElement('div');
             p.className = 'particle';
             p.textContent = text;
-            p.style.left = `${rect.left + rect.width / 2}px`;
-            p.style.top = `${rect.top}px`;
+            p.style.left = (rect.left + rect.width / 2 - 20) + 'px';
+            p.style.top = (rect.top - 10) + 'px';
             p.style.color = 'var(--text-gold)';
             document.body.appendChild(p);
-            setTimeout(() => p.remove(), 1000);
+            setTimeout(() => p.remove(), 1200);
         }
 
-        showToast(msg, isError = false) {
-            if (isError) this.audio.error();
+        showToast(msg, type = '') {
+            if (type === 'error') this.audio.error();
             this.dom.toast.textContent = msg;
-            this.dom.toast.className = `toast show ${isError ? 'error' : ''}`;
+            this.dom.toast.className = `toast show ${type}`;
             clearTimeout(this._toastTimer);
-            this._toastTimer = setTimeout(() => { this.dom.toast.className = 'toast'; }, 2000);
+            this._toastTimer = setTimeout(() => { this.dom.toast.className = 'toast'; }, 2200);
         }
 
-        // --- УТИЛИТЫ ---
-        isReady(plot) { return plot.crop ? (Date.now() - plot.plantedAt) / 1000 >= CONFIG.CROPS[plot.crop].growTime : false; }
-        getProgress(plot) { return plot.crop ? Math.min(100, ((Date.now() - plot.plantedAt) / 1000 / CONFIG.CROPS[plot.crop].growTime) * 100) : 0; }
-        
-        saveState() { localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(this.state)); }
+        // ============ UTILS ============
+        isReady(plot) { 
+            return plot.crop ? this.getElapsed(plot) >= CONFIG.CROPS[plot.crop].growTime : false; 
+        }
+        getProgress(plot) { 
+            return plot.crop ? Math.min(100, (this.getElapsed(plot) / CONFIG.CROPS[plot.crop].growTime) * 100) : 0; 
+        }
+
+        saveState() { 
+            try { localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(this.state)); } catch(e) {} 
+        }
         loadState() {
             try {
                 const s = JSON.parse(localStorage.getItem(CONFIG.SAVE_KEY));
-                if (s && s.plots && s.plots.length === this.dom.plots.length) return s;
+                if (s && s.plots && s.plots.length === 12) {
+                    // Migrate old saves
+                    if (!s.stats) s.stats = { totalHarvested: 0, totalEarned: 0, totalPlanted: 0, fishCaught: 0, eggsCollected: 0, milkCollected: 0 };
+                    if (!s.animals) s.animals = { chickens: { count: 2, lastCollect: Date.now() }, cows: { count: 2, lastCollect: Date.now() } };
+                    if (!s.achievements) s.achievements = {};
+                    if (s.weather === undefined) s.weather = 'sunny';
+                    return s;
+                }
             } catch(e) {}
             return null;
         }
 
         startLoop() {
             let lastTick = 0;
+            let lastSkyUpdate = 0;
             const loop = () => {
                 const now = Date.now();
                 if (now - lastTick >= CONFIG.TICK_RATE) {
                     lastTick = now;
-                    this.updateUI();
+                    this.state.playTime = (this.state.playTime || 0) + CONFIG.TICK_RATE / 1000;
+                    
+                    // Cheap updates every tick
+                    this.renderTop();
+                    this.renderPlots();
+                    this.renderPenStatus();
+                    
+                    // Weather every 5s
+                    if (now - (this._lastWeatherCheck || 0) > 5000) {
+                        this._lastWeatherCheck = now;
+                        this.updateWeather();
+                    }
+                    
+                    // Sky every 30s
+                    if (now - lastSkyUpdate > 30000) {
+                        lastSkyUpdate = now;
+                        this.updateSky();
+                    }
                 }
                 requestAnimationFrame(loop);
             };
             requestAnimationFrame(loop);
+            
+            // Save every 10s
+            setInterval(() => this.saveState(), 10000);
         }
 
-        // --- PWA ВНЕДРЕНИЕ (SINGLE FILE MAGIC) ---
+        // ============ PWA ============
         initPWA() {
-            // Генерируем манифест на лету
-            const manifest = {
-                name: "Pixel Path",
-                short_name: "PixelPath",
-                start_url: ".",
-                display: "standalone",
-                background_color: "#1e1409",
-                theme_color: "#1e1409",
-                icons: [{
-                    src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgZmlsbD0iIzFlMTQwOSIvPjxyZWN0IHg9IjQ4IiB5PSI0OCIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjNWEzZjIyIi8+PHJlY3QgeD0iNzIiIHk9IjcyIiB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIGZpbGw9IiM0YWRlODAiLz48L3N2Zz4=",
-                    sizes: "192x192",
-                    type: "image/svg+xml"
-                }]
-            };
-            const manifestURL = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type: 'application/json'}));
-            document.querySelector('link[rel="manifest"]')?.remove(); // Удаляем если был
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = manifestURL;
-            document.head.appendChild(link);
-
-            // Регистрируем Service Worker
-            if ('serviceWorker' in navigator) {
-                const swCode = `
-                    const CACHE = 'pixel-path-v1';
-                    self.addEventListener('install', e => {
-                        self.skipWaiting();
-                    });
-                    self.addEventListener('activate', e => {
-                        e.waitUntil(clients.claim());
-                    });
-                    self.addEventListener('fetch', e => {
-                        e.respondWith(
-                            caches.match(e.request).then(res => res || fetch(e.request))
-                        );
-                    });
-                `;
-                const swURL = URL.createObjectURL(new Blob([swCode], {type: 'application/javascript'}));
-                navigator.serviceWorker.register(swURL).catch(err => console.log('SW Error:', err));
-            }
+            try {
+                const manifest = {
+                    name: "Pixel Path Enhanced",
+                    short_name: "PixelPath",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#1e1409",
+                    theme_color: "#1e1409",
+                    icons: [{
+                        src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgZmlsbD0iIzFlMTQwOSIvPjxyZWN0IHg9IjQ4IiB5PSI0OCIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjNWEzZjIyIi8+PHJlY3QgeD0iNzIiIHk9IjcyIiB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIGZpbGw9IiM0YWRlODAiLz48L3N2Zz4=",
+                        sizes: "192x192",
+                        type: "image/svg+xml"
+                    }]
+                };
+                const manifestURL = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type: 'application/json'}));
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+            } catch(e) { console.log('PWA init failed:', e); }
         }
     }
 
-    // Запуск после загрузки DOM
     window.addEventListener('DOMContentLoaded', () => {
-        window.Game = new Game();
+        window.game = new Game();
     });
-
 })();
 </script>
 </body>
-    </html>
+            </html>
